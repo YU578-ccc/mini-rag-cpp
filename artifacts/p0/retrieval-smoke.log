@@ -1,0 +1,55 @@
+0.00.000.462 I processing files:
+0.00.000.465 I /Users/liyufeng/My_RAG_Project/repos/llama.cpp/examples/retrieval/README.md
+0.00.000.636 I Number of chunks: 9
+0.06.003.336 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+0.06.017.268 I cmn          init: llama threadpool init, n_threads = 4
+0.06.017.314 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+0.06.113.331 I 
+0.06.113.361 I system_info: n_threads = 4 (n_threads_batch = 4) / 10 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | SME = 1 | SME2 = 1 | ACCELERATE = 1 | REPACK = 1 | 
+0.06.114.011 I batch_process: n_tokens = 34, n_seq = 1
+0.06.242.405 I batch_process: n_tokens = 100, n_seq = 1
+0.06.252.249 I batch_process: n_tokens = 28, n_seq = 1
+0.06.259.403 I batch_process: n_tokens = 58, n_seq = 1
+0.06.268.692 I batch_process: n_tokens = 93, n_seq = 1
+0.06.276.442 I batch_process: n_tokens = 49, n_seq = 1
+0.06.285.242 I batch_process: n_tokens = 68, n_seq = 1
+0.06.292.468 I batch_process: n_tokens = 132, n_seq = 1
+0.06.303.657 I batch_process: n_tokens = 80, n_seq = 1
+Enter query: 0.06.363.849 I batch_process: n_tokens = 10, n_seq = 1
+Top 3 similar chunks:
+filename: /Users/liyufeng/My_RAG_Project/repos/llama.cpp/examples/retrieval/README.md
+filepos: 0
+similarity: 0.743649
+textdata:
+# llama.cpp/examples/retrieval
+
+Demonstration of simple retrieval technique based on cosine similarity
+
+More info:
+https://github.
+--------------------
+filename: /Users/liyufeng/My_RAG_Project/repos/llama.cpp/examples/retrieval/README.md
+filepos: 436
+similarity: 0.729611
+textdata:
+ newline by default
+
+`retrieval` example can be tested as follows:
+
+```bash
+llama-retrieval --model .
+--------------------
+filename: /Users/liyufeng/My_RAG_Project/repos/llama.cpp/examples/retrieval/README.md
+filepos: 130
+similarity: 0.562850
+textdata:
+com/ggml-org/llama.cpp/pull/6193
+
+### How to use
+
+`retieval.cpp` has parameters of its own:
+- `--context-file`: file to be embedded - state this option multiple times to embed multiple files
+- `--chunk-size`: minimum size of each text chunk to be embedded
+- `--chunk-separator`: STRING to divide chunks by.
+--------------------
+Enter query: 
