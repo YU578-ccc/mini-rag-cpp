@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# Build outputs
+build/
+cmake-build-*/
+
+# Models and large generated data
+models/
+*.gguf
+data/index/
+
+# Local environments
+.venv/
+__pycache__/
+*.pyc
+
+# Editors
+.vscode/
+.idea/
