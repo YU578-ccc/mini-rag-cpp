@@ -2,6 +2,7 @@
 #include "chunker.h"
 #include "embedding_client.h"
 #include "hash/hash.h"
+#include "http_json.h"
 #include "prompt.h"
 #include "vector_index.h"
 
@@ -15,8 +16,10 @@
 #include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <iomanip>
 #include <iostream>
+#include <map>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -45,6 +48,9 @@ void print_usage() {
         "              [--chunks data/chunks.jsonl] [--embed-url http://127.0.0.1:8081]\n"
         "              [--chat-url http://127.0.0.1:8080] [--max-tokens 512]\n"
         "              [--prompt-budget 3000] [--log-dir artifacts/p1/ask-logs]\n"
+        "  mini-rag serve [--port 8090] [--index data/index] [--chunks data/chunks.jsonl]\n"
+        "                 [--embed-url http://127.0.0.1:8081] [--chat-url http://127.0.0.1:8080]\n"
+        "                 [--web-dir web]\n"
         "  mini-rag --help\n\n"
         "The index command skips the metadata file SOURCE.md and indexes top-level\n"
         "*.md files in the corpus directory. Run from the project root so the\n"
@@ -603,6 +609,339 @@ int cmd_ask(const std::vector<std::string>& args) {
     return 0;
 }
 
+void respond_json(httplib::Response& response, const nlohmann::json& body, int status = 200) {
+    response.status = status;
+    response.set_header("Cache-Control", "no-store");
+    response.set_content(body.dump(), "application/json; charset=utf-8");
+}
+
+std::string lower_copy(std::string value) {
+    for (char& character : value) {
+        character = static_cast<char>(std::tolower(static_cast<unsigned char>(character)));
+    }
+    return value;
+}
+
+std::string service_health(const std::string& base_url) {
+    try {
+        httplib::Client client(base_url);
+        client.set_connection_timeout(1, 0);
+        client.set_read_timeout(2, 0);
+        const auto response = client.Get("/health");
+        if (!response || response->status != 200) {
+            return "down";
+        }
+        const auto body = nlohmann::json::parse(response->body);
+        return body.value("status", "unknown");
+    } catch (...) {
+        return "down";
+    }
+}
+
+std::string heading_path_text(const Chunk& chunk) {
+    std::string value;
+    for (const auto& part : chunk.heading_path) {
+        if (!value.empty()) {
+            value += " > ";
+        }
+        value += part;
+    }
+    return value;
+}
+
+std::vector<nlohmann::json> source_stats_json(const std::vector<Chunk>& chunks) {
+    struct Counts {
+        int chunk_count = 0;
+        long long total_tokens = 0;
+    };
+    std::map<std::string, Counts> by_source;
+    for (const Chunk& chunk : chunks) {
+        Counts& counts = by_source[chunk.source];
+        ++counts.chunk_count;
+        counts.total_tokens += std::max(0, chunk.token_count);
+    }
+    std::vector<nlohmann::json> result;
+    result.reserve(by_source.size());
+    for (const auto& entry : by_source) {
+        nlohmann::json item;
+        item["source"] = entry.first;
+        item["chunk_count"] = entry.second.chunk_count;
+        item["total_tokens"] = entry.second.total_tokens;
+        result.push_back(std::move(item));
+    }
+    std::sort(result.begin(), result.end(), [](const nlohmann::json& a, const nlohmann::json& b) {
+        return a.at("chunk_count").get<int>() > b.at("chunk_count").get<int>();
+    });
+    return result;
+}
+
+int cmd_serve(const std::vector<std::string>& args) {
+    RetrievalOptions options;
+    std::string chat_url = kDefaultChatUrl;
+    std::string web_dir = "web";
+    int port = 8090;
+    for (std::size_t i = 0; i < args.size(); ++i) {
+        const std::string& arg = args[i];
+        if (arg == "--port") {
+            port = parse_int_arg(take_value(args, i, arg), arg);
+        } else if (arg == "--index") {
+            options.index_dir = take_value(args, i, arg);
+        } else if (arg == "--chunks") {
+            options.chunks_path = take_value(args, i, arg);
+        } else if (arg == "--embed-url") {
+            options.embed_url = take_value(args, i, arg);
+        } else if (arg == "--chat-url") {
+            chat_url = take_value(args, i, arg);
+        } else if (arg == "--web-dir") {
+            web_dir = take_value(args, i, arg);
+        } else if (arg == "--help" || arg == "-h") {
+            print_usage();
+            return 0;
+        } else {
+            throw std::invalid_argument("serve: unknown argument " + arg);
+        }
+    }
+    if (port <= 0 || port > 65535) {
+        throw std::invalid_argument("serve: port must be in 1..65535");
+    }
+
+    const fs::path web_path(web_dir);
+    const std::string index_html = read_text_file(web_path / "index.html");
+    const std::string styles_css = read_text_file(web_path / "styles.css");
+    const std::string app_js = read_text_file(web_path / "app.js");
+
+    const LoadedIndex index = load_index(options.index_dir, options.chunks_path);
+    const std::vector<nlohmann::json> sources = source_stats_json(index.chunks);
+
+    long long total_tokens = 0;
+    int max_tokens = 0;
+    for (const Chunk& chunk : index.chunks) {
+        total_tokens += std::max(0, chunk.token_count);
+        max_tokens = std::max(max_tokens, chunk.token_count);
+    }
+    const double average_tokens = index.chunks.empty()
+                                      ? 0.0
+                                      : static_cast<double>(total_tokens) /
+                                            static_cast<double>(index.chunks.size());
+
+    nlohmann::json stats = nlohmann::json::object();
+    stats["chunk_count"] = index.chunks.size();
+    stats["source_count"] = sources.size();
+    stats["dim"] = index.dim;
+    stats["total_chunk_tokens"] = total_tokens;
+    stats["avg_chunk_tokens"] = average_tokens;
+    stats["max_chunk_tokens"] = max_tokens;
+
+    httplib::Server server;
+    const auto guarded = [](std::function<void(const httplib::Request&, httplib::Response&)> handler) {
+        return [handler = std::move(handler)](const httplib::Request& request,
+                                              httplib::Response& response) {
+            try {
+                handler(request, response);
+            } catch (const std::invalid_argument& error) {
+                respond_json(response, nlohmann::json{{"error", error.what()}}, 400);
+            } catch (const nlohmann::json::exception& error) {
+                respond_json(response, nlohmann::json{{"error", error.what()}}, 400);
+            } catch (const std::exception& error) {
+                respond_json(response, nlohmann::json{{"error", error.what()}}, 500);
+            }
+        };
+    };
+
+    server.Get("/api/meta", guarded([&](const httplib::Request&, httplib::Response& response) {
+        nlohmann::json payload = nlohmann::json::object();
+        payload["meta"] = index.meta;
+        payload["stats"] = stats;
+        payload["sources"] = sources;
+        payload["health"] = {
+            {"embedding", service_health(options.embed_url)},
+            {"chat", service_health(chat_url)},
+        };
+        payload["urls"] = {
+            {"embedding", options.embed_url},
+            {"chat", chat_url},
+        };
+        respond_json(response, payload);
+    }));
+
+    server.Get("/api/health", guarded([&](const httplib::Request&, httplib::Response& response) {
+        respond_json(response, nlohmann::json{
+                                   {"embedding", service_health(options.embed_url)},
+                                   {"chat", service_health(chat_url)},
+                               });
+    }));
+
+    server.Get("/api/chunks", guarded([&](const httplib::Request& request, httplib::Response& response) {
+        int limit = 20;
+        int offset = 0;
+        if (request.has_param("limit")) {
+            limit = parse_int_arg(request.get_param_value("limit"), "limit");
+        }
+        if (request.has_param("offset")) {
+            offset = parse_int_arg(request.get_param_value("offset"), "offset");
+        }
+        if (limit < 1 || limit > 100 || offset < 0) {
+            throw std::invalid_argument("chunks: limit must be 1..100 and offset must be >= 0");
+        }
+        const std::string source_param = request.has_param("source") ? request.get_param_value("source") : "";
+        const std::string query_param = request.has_param("q") ? request.get_param_value("q") : "";
+        const std::string query_lower = lower_copy(query_param);
+
+        std::vector<std::size_t> matches;
+        for (std::size_t i = 0; i < index.chunks.size(); ++i) {
+            const Chunk& chunk = index.chunks[i];
+            if (!source_param.empty() && chunk.source != source_param) {
+                continue;
+            }
+            if (!query_lower.empty()) {
+                std::string haystack = lower_copy(chunk.source + "\n" + heading_path_text(chunk) + "\n" + chunk.text);
+                if (haystack.find(query_lower) == std::string::npos) {
+                    continue;
+                }
+            }
+            matches.push_back(i);
+        }
+        const std::size_t begin = std::min(matches.size(), static_cast<std::size_t>(offset));
+        const std::size_t end = std::min(matches.size(), begin + static_cast<std::size_t>(limit));
+        nlohmann::json chunks = nlohmann::json::array();
+        for (std::size_t i = begin; i < end; ++i) {
+            chunks.push_back(chunk_to_json(index.chunks[matches[i]]));
+        }
+        respond_json(response, nlohmann::json{
+                                   {"total", matches.size()},
+                                   {"offset", offset},
+                                   {"limit", limit},
+                                   {"chunks", chunks},
+                               });
+    }));
+
+    server.Post("/api/search", guarded([&](const httplib::Request& request, httplib::Response& response) {
+        const nlohmann::json body = nlohmann::json::parse(request.body);
+        const std::string question = body.value("question", "");
+        if (question.empty()) {
+            throw std::invalid_argument("search: question is empty");
+        }
+        const int top_k = body.value("top_k", 5);
+        if (top_k < 1 || top_k > 50) {
+            throw std::invalid_argument("search: top_k must be in 1..50");
+        }
+
+        const auto started = std::chrono::steady_clock::now();
+        EmbeddingClient embedding(options.embed_url);
+        const auto query_vectors = embedding.embed({question});
+        if (query_vectors.size() != 1 || query_vectors[0].size() != index.dim) {
+            throw std::runtime_error("search: query embedding dimension mismatch");
+        }
+        const auto hits = top_k_cosine(query_vectors[0], index.vectors, index.dim,
+                                       static_cast<std::size_t>(top_k));
+        const auto ended = std::chrono::steady_clock::now();
+        const double elapsed_ms = std::chrono::duration<double, std::milli>(ended - started).count();
+
+        nlohmann::json hits_json = nlohmann::json::array();
+        for (std::size_t i = 0; i < hits.size(); ++i) {
+            nlohmann::json hit = chunk_to_json(index.chunks[hits[i].index]);
+            hit["rank"] = i + 1;
+            hit["score"] = hits[i].score;
+            hits_json.push_back(std::move(hit));
+        }
+        nlohmann::json payload = nlohmann::json::object();
+        payload["question"] = question;
+        payload["top_k"] = top_k;
+        payload["dim"] = index.dim;
+        payload["elapsed_ms"] = elapsed_ms;
+        payload["hits"] = hits_json;
+        respond_json(response, payload);
+    }));
+
+    server.Post("/api/ask", guarded([&](const httplib::Request& request, httplib::Response& response) {
+        const nlohmann::json body = nlohmann::json::parse(request.body);
+        const std::string question = body.value("question", "");
+        if (question.empty()) {
+            throw std::invalid_argument("ask: question is empty");
+        }
+        const int top_k = body.value("top_k", 5);
+        const int prompt_budget = body.value("prompt_budget", 3000);
+        const int max_tokens = body.value("max_tokens", 512);
+        if (top_k < 1 || top_k > 50 || prompt_budget < 100 || prompt_budget > 4096 ||
+            max_tokens < 1 || max_tokens > 2048) {
+            throw std::invalid_argument("ask: top_k, prompt_budget or max_tokens is out of range");
+        }
+
+        const auto t0 = std::chrono::steady_clock::now();
+        EmbeddingClient embedding(options.embed_url);
+        const auto query_vectors = embedding.embed({question});
+        if (query_vectors.size() != 1 || query_vectors[0].size() != index.dim) {
+            throw std::runtime_error("ask: query embedding dimension mismatch");
+        }
+        const auto hits = top_k_cosine(query_vectors[0], index.vectors, index.dim,
+                                       static_cast<std::size_t>(top_k));
+        const auto t1 = std::chrono::steady_clock::now();
+
+        ChatClient chat(chat_url);
+        const auto prompt = build_rag_prompt(
+            question, index.chunks, hits, prompt_budget,
+            [&chat](const std::string& text) { return chat.count_tokens(text); });
+        const auto t2 = std::chrono::steady_clock::now();
+        const ChatResult result = chat.chat(prompt.prompt, max_tokens, 0.0);
+        const auto t3 = std::chrono::steady_clock::now();
+
+        nlohmann::json hits_json = nlohmann::json::array();
+        for (std::size_t i = 0; i < hits.size(); ++i) {
+            nlohmann::json hit = chunk_to_json(index.chunks[hits[i].index]);
+            hit["rank"] = i + 1;
+            hit["score"] = hits[i].score;
+            if (i < prompt.used_hits.size()) {
+                hit["citation"] = i + 1;
+            }
+            hits_json.push_back(std::move(hit));
+        }
+
+        nlohmann::json payload = nlohmann::json::object();
+        payload["question"] = question;
+        payload["top_k"] = top_k;
+        payload["dim"] = index.dim;
+        payload["prompt_tokens"] = prompt.prompt_tokens;
+        payload["prompt_budget"] = prompt_budget;
+        payload["max_tokens"] = max_tokens;
+        payload["prompt"] = prompt.prompt;
+        payload["answer"] = result.content;
+        payload["finish_reason"] = result.finish_reason;
+        payload["usage"] = {
+            {"prompt_tokens", result.prompt_tokens},
+            {"completion_tokens", result.completion_tokens},
+        };
+        payload["hits"] = hits_json;
+        payload["used_count"] = prompt.used_hits.size();
+        payload["timings"] = {
+            {"retrieval_ms", std::chrono::duration<double, std::milli>(t1 - t0).count()},
+            {"prompt_ms", std::chrono::duration<double, std::milli>(t2 - t1).count()},
+            {"generation_ms", std::chrono::duration<double, std::milli>(t3 - t2).count()},
+            {"total_ms", std::chrono::duration<double, std::milli>(t3 - t0).count()},
+        };
+        respond_json(response, payload);
+    }));
+
+    server.Get("/", [&](const httplib::Request&, httplib::Response& response) {
+        response.set_content(index_html, "text/html; charset=utf-8");
+    });
+    server.Get("/styles.css", [&](const httplib::Request&, httplib::Response& response) {
+        response.set_content(styles_css, "text/css; charset=utf-8");
+    });
+    server.Get("/app.js", [&](const httplib::Request&, httplib::Response& response) {
+        response.set_content(app_js, "application/javascript; charset=utf-8");
+    });
+    server.Get("/favicon.ico", [](const httplib::Request&, httplib::Response& response) {
+        response.status = 204;
+    });
+
+    std::cerr << "serve: index loaded: " << index.chunks.size() << " chunks, dim=" << index.dim << "\n";
+    std::cerr << "serve: open http://127.0.0.1:" << port << " in a browser\n";
+    if (!server.listen("127.0.0.1", port)) {
+        throw std::runtime_error("serve: failed to listen on port " + std::to_string(port));
+    }
+    return 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -625,6 +964,9 @@ int main(int argc, char** argv) {
         }
         if (command == "ask") {
             return cmd_ask(args);
+        }
+        if (command == "serve") {
+            return cmd_serve(args);
         }
         throw std::invalid_argument("unknown command: " + command);
     } catch (const std::exception& error) {

@@ -1,0 +1,19 @@
+WKWebView interactive verification (macOS WebKit, 1400x1100 logical)
+
+INITIAL chunks: 581
+INITIAL sources: 25
+INITIAL dim: 768
+INITIAL embed health: online
+INITIAL answer hidden: 1
+[clicked "生成回答"]
+ANSWER: 根据资料[1]，llama-retrieval 示例演示了基于余弦相似度的简单检索技术。
+HITS rendered: 5
+CITATION buttons: 1
+HITS meta: 5 个来源进入 prompt · top-5
+CHUNK TAB info: 显示 1–20 / 581 个 chunk
+CHUNK rows: 20
+FILTERED CHUNK info: 显示 1–6 / 6 个 chunk
+FILTERED CHUNK rows: 6
+INDEX source bars: 25
+INDEX meta preview: format / mini-rag-index-v1 / created_at ...
+Screenshots: dashboard-home.png, dashboard-ask.png, dashboard-chunks.png, dashboard-index.png

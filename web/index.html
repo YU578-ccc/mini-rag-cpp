@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>MiniRAG Inspector</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="backdrop backdrop-a"></div>
+  <div class="backdrop backdrop-b"></div>
+
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-mark"></span> LOCAL QA LAB <span class="dim">/</span> MINI RAG INSPECTOR</div>
+        <h1>RAG <span>Inspector</span></h1>
+        <p class="hero-lede">把一次问答拆开看：<strong>检索到了什么、为什么排在前面、模型看到了什么、答案引用了谁。</strong></p>
+      </div>
+      <div class="status-cluster" aria-label="服务状态">
+        <div class="status-pill" id="pill-embed" title="127.0.0.1:8081 /v1/embeddings">
+          <span class="status-dot"></span><span class="status-name">Embedding</span><b class="status-value">…</b>
+        </div>
+        <div class="status-pill" id="pill-chat" title="127.0.0.1:8080 /v1/chat/completions">
+          <span class="status-dot"></span><span class="status-name">Chat</span><b class="status-value">…</b>
+        </div>
+        <span class="host-note">localhost only</span>
+      </div>
+    </header>
+
+    <section class="stat-grid" aria-label="索引统计">
+      <article class="stat-card"><span class="stat-label">Chunks</span><strong id="statChunks">—</strong><span class="stat-note">可检索片段</span></article>
+      <article class="stat-card"><span class="stat-label">Sources</span><strong id="statSources">—</strong><span class="stat-note">冻结语料文件</span></article>
+      <article class="stat-card"><span class="stat-label">Dimension</span><strong id="statDim">—</strong><span class="stat-note">bge-base-en-v1.5</span></article>
+      <article class="stat-card"><span class="stat-label">Chunk tokens</span><strong id="statTokens">—</strong><span class="stat-note">平均 <span id="statAvg">—</span></span></article>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="功能页">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="lab"><span>01</span>问答实验台</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="chunks"><span>02</span>Chunk 浏览器</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="index"><span>03</span>索引 / 语料</button>
+    </nav>
+
+    <main>
+      <!-- 01 / LAB -->
+      <section class="tab-panel active" id="panel-lab" role="tabpanel">
+        <div class="lab-grid">
+          <aside class="card control-card">
+            <div class="card-kicker">QUESTION</div>
+            <h2>这次问什么？</h2>
+            <textarea id="questionInput" rows="4" spellcheck="false">What does the llama-retrieval example demonstrate?</textarea>
+            <div class="example-label">或点一个示例直接提问</div>
+            <div class="example-list">
+              <button type="button" class="example-chip" data-q="What does the llama-retrieval example demonstrate?">retrieval 示例演示什么？</button>
+              <button type="button" class="example-chip" data-q="How do I install llama.cpp with Homebrew?">Homebrew 怎么安装？</button>
+              <button type="button" class="example-chip" data-q="What is the main goal of llama.cpp?">llama.cpp 的主要目标</button>
+              <button type="button" class="example-chip" data-q="What does the llama-server /health endpoint return?">/health 返回什么？</button>
+            </div>
+
+            <div class="control-row">
+              <label for="topK">Top-K</label>
+              <input id="topK" type="range" min="1" max="10" value="5" step="1">
+              <output id="topKOut" for="topK">5</output>
+            </div>
+            <div class="control-row control-row-small">
+              <label for="promptBudget">Prompt 预算</label>
+              <input id="promptBudget" type="number" min="1000" max="4000" step="100" value="3000">
+              <span class="unit">tokens</span>
+            </div>
+
+            <div class="button-stack">
+              <button id="searchBtn" class="btn ghost" type="button">仅检索 Top-K</button>
+              <button id="askBtn" class="btn primary" type="button">生成回答 <span aria-hidden="true">→</span></button>
+            </div>
+            <p class="hint">仅检索只调用 embedding；生成回答会再调用 chat，并带回模型实际看到的 prompt。⌘/Ctrl + Enter 生成。</p>
+          </aside>
+
+          <section class="result-stack" aria-live="polite">
+            <div id="labNotice" class="notice" hidden></div>
+
+            <div id="emptyState" class="empty-state">
+              <div class="empty-graphic" aria-hidden="true">
+                <span>docs</span><i>→</i><span>chunks</span><i>→</i><span>vectors</span><i>→</i><span>prompt</span><i>→</i><span>answer [1]</span>
+              </div>
+              <h2>从一个问题开始</h2>
+              <p>左边输入问题，先用 <strong>仅检索</strong> 看 Top-K 命中；再点 <strong>生成回答</strong>，检查模型看到的资料、引用编号和原始 prompt。</p>
+            </div>
+
+            <article id="answerCard" class="card answer-card hidden">
+              <div class="section-head">
+                <div><div class="card-kicker">ANSWER</div><h2>带引用的回答</h2></div>
+                <span id="answerMeta" class="inline-meta"></span>
+              </div>
+              <div id="answerText" class="answer-text"></div>
+              <div class="answer-foot">
+                <span class="answer-hint">点击 <span class="cite cite-static">[1]</span> 可定位到下方来源；score 是余弦相似度，不是概率。</span>
+                <button id="copyPromptBtn" class="mini-btn" type="button">复制 prompt</button>
+              </div>
+              <details id="promptDetails" class="prompt-details">
+                <summary>查看模型实际看到的 prompt <span id="promptShortMeta"></span></summary>
+                <pre id="promptText" class="prompt-text"></pre>
+              </details>
+            </article>
+
+            <section id="hitsSection" class="card hits-card hidden">
+              <div class="section-head">
+                <div><div class="card-kicker">RETRIEVAL</div><h2>Top-K 检索与来源</h2></div>
+                <span id="hitsMeta" class="inline-meta"></span>
+              </div>
+              <div id="hitsList" class="hits-list"></div>
+              <p class="footnote">score = L2 归一化向量的点积（余弦相似度），用于排序，不代表“正确概率”。</p>
+            </section>
+          </section>
+        </div>
+      </section>
+
+      <!-- 02 / CHUNKS -->
+      <section class="tab-panel" id="panel-chunks" role="tabpanel">
+        <div class="card toolbar-card">
+          <div class="card-kicker">CORPUS EXPLORER</div>
+          <div class="section-head">
+            <h2>Chunk 浏览器</h2>
+            <span class="inline-meta">直接看切块结果和元数据</span>
+          </div>
+          <div class="toolbar">
+            <input id="chunkSearch" type="search" placeholder="搜索 chunk 文本 / 标题 / 来源…" autocomplete="off">
+            <select id="sourceFilter" aria-label="按来源筛选"><option value="">全部来源</option></select>
+            <select id="chunkLimit" aria-label="每页数量">
+              <option value="10">10 / 页</option>
+              <option value="20" selected>20 / 页</option>
+              <option value="50">50 / 页</option>
+            </select>
+            <button id="chunkRefresh" class="btn ghost btn-small" type="button">刷新</button>
+          </div>
+        </div>
+        <div class="pager-line">
+          <span id="chunkInfo">尚未加载</span>
+          <div class="pager-buttons">
+            <button id="chunkPrev" class="btn ghost btn-small" type="button">← 上一页</button>
+            <button id="chunkNext" class="btn ghost btn-small" type="button">下一页 →</button>
+          </div>
+        </div>
+        <div id="chunkList" class="chunk-list"></div>
+      </section>
+
+      <!-- 03 / INDEX -->
+      <section class="tab-panel" id="panel-index" role="tabpanel">
+        <div class="index-grid">
+          <article class="card wide-card">
+            <div class="card-kicker">P1 PIPELINE</div>
+            <h2>这个项目是怎么跑的</h2>
+            <div class="flow">
+              <span class="flow-node"><b>1</b>冻结语料</span><i>→</i>
+              <span class="flow-node"><b>2</b>Chunk</span><i>→</i>
+              <span class="flow-node"><b>3</b>Embedding</span><i>→</i>
+              <span class="flow-node"><b>4</b>Cosine top-k</span><i>→</i>
+              <span class="flow-node"><b>5</b>Prompt</span><i>→</i>
+              <span class="flow-node accent"><b>6</b>Answer [1]</span>
+            </div>
+            <p class="flow-note">P1 只实现了 <strong>Dense baseline</strong>：没有 BM25 / RRF、HNSW、reranker；那是对照实验（P3）的内容。5 题 smoke 只是链路验收，不是评测集。</p>
+          </article>
+
+          <article class="card">
+            <div class="card-kicker">INDEX RECORD</div>
+            <h2>索引参数</h2>
+            <div id="metaList" class="meta-list"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-kicker">SOURCES</div>
+            <h2>语料来源分布</h2>
+            <p class="section-sub">点击任一来源，在 Chunk 浏览器里只看它的片段。</p>
+            <div id="sourceChart" class="source-chart"></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>MiniRAG-C++ Inspector</span>
+      <span>C++ · llama.cpp · 100% local</span>
+      <span>API: /api/meta · /api/chunks · /api/search · /api/ask</span>
+    </footer>
+  </div>
+</body>
+</html>

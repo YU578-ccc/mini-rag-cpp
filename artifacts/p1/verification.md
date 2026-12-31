@@ -102,3 +102,20 @@ Top-1：`5496db8fc231976a`，score **0.763762**，`retrieval-README.md`（标题
 
 **P2**：写 `eval/questions.jsonl`（约 60 题：单事实/改写/关键词/跨段/不可回答），实现 Hit@5、Recall@5、MRR@10 和人工评分规则，
 跑 dense baseline 的数值结果。目前 5 题的来源命中只是 smoke，不构成系统评测。
+
+## 9. 可视化检验台（附加验收）
+
+`mini-rag serve --port 8090` 提供本地三页交互仪表盘（问答实验台 / Chunk 浏览器 / 索引与语料），
+复用现有 `EmbeddingClient`、`ChatClient`、Flat 检索与 `build_rag_prompt`。API 已用 curl 验证：
+`/api/meta` 返回 581 chunks、25 来源、768 维；`/api/search` 的 top-1 与 CLI 一致；
+`/api/ask` 返回 prompt、answer、hits、citation 与耗时；非法请求返回 400。
+
+用 WKWebView（macOS WebKit，真实 JS/DOM）加载页面并模拟交互，结果：
+
+- 首页：`statChunks=581`、`statSources=25`、`statDim=768`、embedding/chat 状态 online；
+- 点击“生成回答”：出现带 `[1]` 的回答，渲染 5 个 hit-card、1 个可点击引用；
+- Chunk 浏览器：20 行/页、显示 1–20 / 581；来源筛选 `install.md` 后显示 6 个 chunk；
+- 索引页：25 个来源条渲染，meta 显示 commit/dim/参数。
+
+截图：[首页](dashboard-home.png) · [问答结果](dashboard-ask.png) · [Chunk 浏览器](dashboard-chunks.png) · [索引页](dashboard-index.png)。
+（WebKit 的缓存目录没有权限的 warning 只影响它自己的缓存，不影响页面加载和截图。）

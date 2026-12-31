@@ -50,6 +50,27 @@ ctest --test-dir build --output-on-failure
 ...
 ```
 
+## 可视化检验台（mini-rag serve）
+
+```bash
+# 需要 8081 embedding / 8080 chat 已运行，并且已建好 data/index
+./build/mini-rag serve --port 8090
+# 浏览器打开 http://127.0.0.1:8090
+```
+
+这是一个只监听 `127.0.0.1` 的本地 Web 仪表盘，使用原生的 HTML/CSS/JS（无 CDN、无外部依赖），
+调用的就是与 CLI 相同的检索、prompt 与 chat 逻辑：
+
+- **问答实验台**：输入问题或点示例 → 仅检索 Top-K / 生成回答 → 看分数条、来源、行号、token 数；
+  展开 chunk 原文；查看模型实际看到的 prompt；点击回答里的 `[n]` 定位到来源卡片。
+- **Chunk 浏览器**：按来源筛选、文本搜索、分页；展开看每个 chunk 的原文、chunk_id、行号、token。
+- **索引 / 语料**：P1 流程图、索引参数、25 个来源的 chunk 数分布（点击来源跳到过滤后的 chunk 列表）。
+
+API：`GET /api/meta`、`GET /api/health`、`GET /api/chunks?source=&q=&limit=&offset=`、
+`POST /api/search`（`{"question":"...","top_k":5}`）、`POST /api/ask`（额外 `prompt_budget`）。
+
+![问答实验台](artifacts/p1/dashboard-ask.png)
+
 ## P1 实现与结果
 
 | 模块 | 文件 | 说明 |
