@@ -1,0 +1,133 @@
+{
+  "all_hits": [
+    {
+      "chunk_id": "5496db8fc231976a",
+      "citation": 0,
+      "heading_path": [
+        "llama.cpp/examples/retrieval"
+      ],
+      "line_end": 6,
+      "line_start": 1,
+      "score": 0.81456423340454,
+      "source": "retrieval-README.md"
+    },
+    {
+      "chunk_id": "5adb8628a4ace2e4",
+      "citation": 0,
+      "heading_path": [
+        "llama.cpp",
+        "Description"
+      ],
+      "line_end": 24,
+      "line_start": 20,
+      "score": 0.7577717035704336,
+      "source": "llama.cpp-README.md"
+    },
+    {
+      "chunk_id": "6fff7a4358633634",
+      "citation": 0,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server"
+      ],
+      "line_end": 20,
+      "line_start": 1,
+      "score": 0.7461070025481031,
+      "source": "server-README.md"
+    },
+    {
+      "chunk_id": "731738339d841019",
+      "citation": 0,
+      "heading_path": [
+        "llama.cpp/example/embedding"
+      ],
+      "line_end": 3,
+      "line_start": 1,
+      "score": 0.7437582395267867,
+      "source": "embedding-README.md"
+    },
+    {
+      "chunk_id": "ba67c810eb730921",
+      "citation": 0,
+      "heading_path": [
+        "llama.cpp"
+      ],
+      "line_end": 18,
+      "line_start": 16,
+      "score": 0.7200206628189524,
+      "source": "llama.cpp-README.md"
+    }
+  ],
+  "answer": "根据资料[1]，llama-retrieval 示例演示了基于余弦相似度的简单检索技术。",
+  "chat_url": "http://127.0.0.1:8080",
+  "created_at": "2026-12-31T07:30:39Z",
+  "embed_url": "http://127.0.0.1:8081",
+  "finish_reason": "stop",
+  "max_tokens": 512,
+  "prompt": "请只根据【资料】回答【问题】。如果资料中有相关信息，请用中文给出简洁答案，不要回答“资料不足”。\n每条事实后用 [1] 这样的编号标注来源；答案正文中必须出现编号，例如在句末写 [1]，不能省略。\n只有当资料完全无关时，才回答“资料不足，无法回答”。\n\n【资料】\n[1] (来源: retrieval-README.md | 标题: llama.cpp/examples/retrieval | 行: 1-6)\n# llama.cpp/examples/retrieval\n\nDemonstration of simple retrieval technique based on cosine similarity\n\nMore info:\nhttps://github.com/ggml-org/llama.cpp/pull/6193\n\n[2] (来源: llama.cpp-README.md | 标题: llama.cpp > Description | 行: 20-24)\n## Description\n\nThe main goal of `llama.cpp` is to enable LLM (and MLLM) inference with minimal setup and state-of-the-art performance on a wide range of hardware - locally and in the cloud.\n\nThe `llama.cpp` project is built on top of the [ggml](https://github.com/ggml-org/ggml) library.\n\n[3] (来源: server-README.md | 标题: LLaMA.cpp HTTP Server | 行: 1-20)\n# LLaMA.cpp HTTP Server\n\nFast, lightweight, pure C/C++ HTTP server based on [httplib](https://github.com/yhirose/cpp-httplib), [nlohmann::json](https://github.com/nlohmann/json) and **llama.cpp**.\n\nSet of LLM REST APIs and Llama Chat, a built-in chat app, to interact with llama.cpp.\n\n**Features:**\n * LLM inference of F16 and quantized models on GPU and CPU\n * [OpenAI API](https://github.com/openai/openai-openapi) compatible chat completions, responses, and embeddings routes\n * [Anthropic Messages API](https://docs.anthropic.com/en/api/messages) compatible chat completions\n * Reranking endpoint (https://github.com/ggml-org/llama.cpp/pull/9510)\n * Parallel decoding with multi-user support\n * Continuous batching\n * Multimodal ([documentation](../../docs/multimodal.md)) / with OpenAI-compatible API support\n * Monitoring endpoints\n * Schema-constrained JSON response format\n * Prefilling of assistant messages similar to the Claude API\n * [Function calling](../../docs/function-calling.md) / tool use for ~any model\n * Speculative decoding\n * Llama Chat, an easy-to-use built-in chat app\n\n[4] (来源: embedding-README.md | 标题: llama.cpp/example/embedding | 行: 1-3)\n# llama.cpp/example/embedding\n\nThis example demonstrates generate high-dimensional embedding vector of a given text with llama.cpp.\n\n[5] (来源: llama.cpp-README.md | 标题: llama.cpp | 行: 16-18)\nj%20OR%20author%3AAaronStGeorge%20OR%20author%3Aanavp-nvidia%20OR%20author%3AGeramy%20OR%20author%3Atboinovski1%20OR%20author%3Awanghqc)%20sort%3Aupdated-desc) / [dev stats](https://github.com/ggml-org/llama.cpp-dev) / [lib llama API](https://github.com/ggml-org/llama.cpp/issues/9289) / [llama-server REST API](https://github.com/ggml-org/llama.cpp/issues/9291)\n\n</div>\n\n【问题】\nWhat does the llama-retrieval example demonstrate?\n",
+  "prompt_budget": 3000,
+  "prompt_tokens": 826,
+  "question": "What does the llama-retrieval example demonstrate?",
+  "top_k": 5,
+  "usage": {
+    "completion_tokens": 25,
+    "prompt_tokens": 855
+  },
+  "used_hits": [
+    {
+      "chunk_id": "5496db8fc231976a",
+      "citation": 1,
+      "heading_path": [
+        "llama.cpp/examples/retrieval"
+      ],
+      "line_end": 6,
+      "line_start": 1,
+      "score": 0.81456423340454,
+      "source": "retrieval-README.md"
+    },
+    {
+      "chunk_id": "5adb8628a4ace2e4",
+      "citation": 2,
+      "heading_path": [
+        "llama.cpp",
+        "Description"
+      ],
+      "line_end": 24,
+      "line_start": 20,
+      "score": 0.7577717035704336,
+      "source": "llama.cpp-README.md"
+    },
+    {
+      "chunk_id": "6fff7a4358633634",
+      "citation": 3,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server"
+      ],
+      "line_end": 20,
+      "line_start": 1,
+      "score": 0.7461070025481031,
+      "source": "server-README.md"
+    },
+    {
+      "chunk_id": "731738339d841019",
+      "citation": 4,
+      "heading_path": [
+        "llama.cpp/example/embedding"
+      ],
+      "line_end": 3,
+      "line_start": 1,
+      "score": 0.7437582395267867,
+      "source": "embedding-README.md"
+    },
+    {
+      "chunk_id": "ba67c810eb730921",
+      "citation": 5,
+      "heading_path": [
+        "llama.cpp"
+      ],
+      "line_end": 18,
+      "line_start": 16,
+      "score": 0.7200206628189524,
+      "source": "llama.cpp-README.md"
+    }
+  ]
+}

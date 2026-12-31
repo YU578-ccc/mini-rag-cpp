@@ -1,0 +1,89 @@
+{
+  "all_hits": [
+    {
+      "chunk_id": "5adb8628a4ace2e4",
+      "citation": 0,
+      "heading_path": [
+        "llama.cpp",
+        "Description"
+      ],
+      "line_end": 24,
+      "line_start": 20,
+      "score": 0.8762560698764792,
+      "source": "llama.cpp-README.md"
+    },
+    {
+      "chunk_id": "159a5f41519440ac",
+      "citation": 0,
+      "heading_path": [
+        "Build llama.cpp locally (for s390x)"
+      ],
+      "line_end": 15,
+      "line_start": 4,
+      "score": 0.8054433555415379,
+      "source": "build-s390x.md"
+    },
+    {
+      "chunk_id": "403626dd3eac837e",
+      "citation": 0,
+      "heading_path": [
+        "Build llama.cpp locally"
+      ],
+      "line_end": 32,
+      "line_start": 1,
+      "score": 0.7909412569126104,
+      "source": "build.md"
+    }
+  ],
+  "answer": "资料[1]：The main goal of `llama.cpp` is to enable LLM (and MLLM) inference with minimal setup and state-of-the-art performance on a wide range of hardware - locally and in the cloud。 [1]",
+  "chat_url": "http://127.0.0.1:8080",
+  "created_at": "2026-12-31T07:28:14Z",
+  "embed_url": "http://127.0.0.1:8081",
+  "finish_reason": "stop",
+  "max_tokens": 512,
+  "prompt": "你是严谨的文档问答助手。只允许使用【资料】中的信息回答。\n如果资料不足以回答，请只回答“资料不足，无法回答”，不要猜测。\n\n【回答要求】\n1. 使用中文，直接回答问题，不要复述问题或资料原文。\n2. 每条事实或结论后必须标注来源编号，例如 [1]。\n3. 只能引用【资料】中存在的编号；即使只有一个来源，也要在句末写 [1]。\n\n【资料】\n[1] (来源: llama.cpp-README.md | 标题: llama.cpp > Description | 行: 20-24)\n## Description\n\nThe main goal of `llama.cpp` is to enable LLM (and MLLM) inference with minimal setup and state-of-the-art performance on a wide range of hardware - locally and in the cloud.\n\nThe `llama.cpp` project is built on top of the [ggml](https://github.com/ggml-org/ggml) library.\n\n[2] (来源: build-s390x.md | 标题: Build llama.cpp locally (for s390x) | 行: 4-15)\n# Build llama.cpp locally (for s390x)\n\nThe main product of this project is the `llama` library. Its C-style interface can be found in [include/llama.h](../include/llama.h).\n\nThe project also includes many example programs and tools using the `llama` library. The examples range from simple, minimal code snippets to sophisticated sub-projects such as an OpenAI-compatible HTTP server.\n\n**To get the code:**\n\n```bash\ngit clone https://github.com/ggml-org/llama.cpp\ncd llama.cpp\n```\n\n[3] (来源: build.md | 标题: Build llama.cpp locally | 行: 1-32)\n# Build llama.cpp locally\n\nThe main product of this project is the `llama` library. Its C-style interface can be found in [include/llama.h](../include/llama.h).\n\nThe project also includes many example programs and tools using the `llama` library. The examples range from simple, minimal code snippets to sophisticated sub-projects such as an OpenAI-compatible HTTP server.\n\n**To get the Code:**\n\n```bash\ngit clone https://github.com/ggml-org/llama.cpp\ncd llama.cpp\n```\n\nThe following sections describe how to build with different backends and options.\n\n* [CPU Build](#cpu-build)\n* [BLAS Build](#blas-build)\n* [Metal Build](#metal-build)\n* [SYCL](#sycl)\n* [CUDA](#cuda)\n* [MUSA](#musa)\n* [HIP](#hip)\n* [HRX](#hrx)\n* [Vulkan](#vulkan)\n* [CANN](#cann)\n* [ZenDNN](#zendnn)\n* [Arm® KleidiAI™](#arm-kleidiai)\n* [OpenCL](#opencl)\n* [Android](#android-1)\n* [OpenVINO](#openvino)\n* [Hexagon](#hexagon)\n* [Notes about GPU-accelerated backends](#notes-about-gpu-accelerated-backends)\n\n【问题】\nWhat is the main goal of llama.cpp?\n请直接给出答案，每条事实后标注对应的来源编号；资料不足时只写“资料不足，无法回答”。",
+  "prompt_budget": 3000,
+  "prompt_tokens": 741,
+  "question": "What is the main goal of llama.cpp?",
+  "top_k": 3,
+  "usage": {
+    "completion_tokens": 52,
+    "prompt_tokens": 770
+  },
+  "used_hits": [
+    {
+      "chunk_id": "5adb8628a4ace2e4",
+      "citation": 1,
+      "heading_path": [
+        "llama.cpp",
+        "Description"
+      ],
+      "line_end": 24,
+      "line_start": 20,
+      "score": 0.8762560698764792,
+      "source": "llama.cpp-README.md"
+    },
+    {
+      "chunk_id": "159a5f41519440ac",
+      "citation": 2,
+      "heading_path": [
+        "Build llama.cpp locally (for s390x)"
+      ],
+      "line_end": 15,
+      "line_start": 4,
+      "score": 0.8054433555415379,
+      "source": "build-s390x.md"
+    },
+    {
+      "chunk_id": "403626dd3eac837e",
+      "citation": 3,
+      "heading_path": [
+        "Build llama.cpp locally"
+      ],
+      "line_end": 32,
+      "line_start": 1,
+      "score": 0.7909412569126104,
+      "source": "build.md"
+    }
+  ]
+}

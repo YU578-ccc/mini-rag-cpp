@@ -1,0 +1,2 @@
+467897db85232895b3ca6d9d33d8c93ca82617fa380a9bfc8d798ff682eab974  data/chunks.jsonl
+dcddb43582035d1047e4d22a60581bf6c782ce8e3fcdfedd5f5509099593ecf9  data/index/vectors.f32

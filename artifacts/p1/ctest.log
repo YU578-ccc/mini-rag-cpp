@@ -1,0 +1,9 @@
+Test project /Users/liyufeng/My_RAG_Project/mini-rag/build
+    Start 1: chunker
+1/2 Test #1: chunker ..........................   Passed    0.30 sec
+    Start 2: retrieval
+2/2 Test #2: retrieval ........................   Passed    0.14 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.44 sec

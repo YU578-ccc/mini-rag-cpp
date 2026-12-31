@@ -1,0 +1,149 @@
+{
+  "all_hits": [
+    {
+      "chunk_id": "c0100bfe6aacae4f",
+      "citation": 0,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server",
+        "API Endpoints",
+        "POST `/tokenize`: Tokenize a given text"
+      ],
+      "line_end": 781,
+      "line_start": 741,
+      "score": 0.7391339636233496,
+      "source": "server-README.md"
+    },
+    {
+      "chunk_id": "c3d29f402efe6cc7",
+      "citation": 0,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server",
+        "API Endpoints",
+        "POST `/embeddings`: non-OpenAI-compatible embeddings API"
+      ],
+      "line_end": 1156,
+      "line_start": 1118,
+      "score": 0.7223965242778785,
+      "source": "server-README.md"
+    },
+    {
+      "chunk_id": "4197458c3ab873ef",
+      "citation": 0,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server",
+        "OpenAI-compatible API Endpoints",
+        "POST `/v1/chat/completions`: OpenAI-compatible Chat Completions API"
+      ],
+      "line_end": 1665,
+      "line_start": 1645,
+      "score": 0.712445579310095,
+      "source": "server-README.md"
+    },
+    {
+      "chunk_id": "423aca8fe7a353c7",
+      "citation": 0,
+      "heading_path": [
+        "LLGuidance Support in llama.cpp",
+        "Performance"
+      ],
+      "line_end": 28,
+      "line_start": 26,
+      "score": 0.709407501891777,
+      "source": "llguidance.md"
+    },
+    {
+      "chunk_id": "e02eac95742e5f8d",
+      "citation": 0,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server",
+        "API Endpoints",
+        "POST `/detokenize`: Convert tokens to text"
+      ],
+      "line_end": 790,
+      "line_start": 786,
+      "score": 0.6895780829193814,
+      "source": "server-README.md"
+    }
+  ],
+  "answer": "/`tokenize`端点的作用是将给定的文本进行分词。[1]",
+  "chat_url": "http://127.0.0.1:8080",
+  "created_at": "2026-12-31T07:27:46Z",
+  "embed_url": "http://127.0.0.1:8081",
+  "finish_reason": "stop",
+  "max_tokens": 512,
+  "prompt": "你是严谨的文档问答助手。只允许使用【资料】中的信息回答。\n如果资料不足以回答，请只回答“资料不足，无法回答”，不要猜测。\n\n【回答要求】\n1. 使用中文，直接回答问题，不要复述问题或资料原文。\n2. 每条事实或结论后必须标注来源编号，例如 [1]。\n3. 只能引用【资料】中存在的编号；即使只有一个来源，也要在句末写 [1]。\n\n【资料】\n[1] (来源: server-README.md | 标题: LLaMA.cpp HTTP Server > API Endpoints > POST `/tokenize`: Tokenize a given text | 行: 741-781)\n### POST `/tokenize`: Tokenize a given text\n\n*Options:*\n\n`content`: (Required) The text to tokenize.\n\n`add_special`: (Optional) Boolean indicating if special tokens, i.e. `BOS`, should be inserted.  Default: `false`\n\n`parse_special`: (Optional) Boolean indicating if special tokens should be tokenized. When `false` special tokens are treated as plaintext.  Default: `true`\n\n`with_pieces`: (Optional) Boolean indicating whether to return token pieces along with IDs.  Default: `false`\n\n**Response:**\n\nReturns a JSON object with a `tokens` field containing the tokenization result. The `tokens` array contains either just token IDs or objects with `id` and `piece` fields, depending on the `with_pieces` parameter. The piece field is a string if the piece is valid unicode or a list of bytes otherwise.\n\n\nIf `with_pieces` is `false`:\n```json\n{\n  \"tokens\": [123, 456, 789]\n}\n```\n\nIf `with_pieces` is `true`:\n```json\n{\n  \"tokens\": [\n    {\"id\": 123, \"piece\": \"Hello\"},\n    {\"id\": 456, \"piece\": \" world\"},\n    {\"id\": 789, \"piece\": \"!\"}\n  ]\n}\n```\n\nWith input 'á' (utf8 hex: C3 A1) on tinyllama/stories260k\n```\n{\n  \"tokens\": [\n    {\"id\": 198, \"piece\": [195]}, // hex C3\n    {\"id\": 164, \"piece\": [161]} // hex A1\n\n[2] (来源: server-README.md | 标题: LLaMA.cpp HTTP Server > API Endpoints > POST `/embeddings`: non-OpenAI-compatible embeddings API | 行: 1118-1156)\n### POST `/embeddings`: non-OpenAI-compatible embeddings API\n\nThis endpoint supports all poolings, including `--pooling none`. When the pooling is `none`, the responses will contain the *unnormalized* embeddings for *all* input tokens. For all other pooling types, only the pooled embeddings are returned, normalized using Euclidean norm.\n\nNote that the response format of this endpoint is different from `/v1/embeddings`.\n\n*Options:*\n\nSame as the `/v1/embeddings` endpoint.\n\n*Examples:*\n\nSame as the `/v1/embeddings` endpoint.\n\n**Response format**\n\n```\n[\n  {\n    \"index\": 0,\n    \"embedding\": [\n      [ ... embeddings for token 0   ... ],\n      [ ... embeddings for token 1   ... ],\n      [ ... ]\n      [ ... embeddings for token N-1 ... ],\n    ]\n  },\n  ...\n  {\n    \"index\": P,\n    \"embedding\": [\n      [ ... embeddings for token 0   ... ],\n      [ ... embeddings for token 1   ... ],\n      [ ... ]\n      [ ... embeddings for token N-1 ... ],\n    ]\n  }\n]\n```\n\n[3] (来源: server-README.md | 标题: LLaMA.cpp HTTP Server > OpenAI-compatible API Endpoints > POST `/v1/chat/completions`: OpenAI-compatible Chat Completions API | 行: 1645-1665)\nThe response also includes a standard `usage` object:\n\n```js\n{\n    // ...\n    \"usage\": {\n        \"completion_tokens\": 48,\n        \"prompt_tokens\": 44,\n        \"total_tokens\": 92,\n        \"prompt_tokens_details\": {\n            \"cached_tokens\": 0\n        }\n    }\n}\n```\n\n*Reasoning support*\n\nThe server supports parsing and returning reasoning via the `reasoning_content` field, similar to Deepseek API.\n\nReasoning input (preserve reasoning in history) is also supported by some specific templates. For more details, please refer to [PR#18994](https://github.com/ggml-org/llama.cpp/pull/18994).\n\n[4] (来源: llguidance.md | 标题: LLGuidance Support in llama.cpp > Performance | 行: 26-28)\n## Performance\n\nComputing a \"token mask\" (i.e., the set of allowed tokens) for a llama3 tokenizer with 128k tokens takes, on average, 50μs of single-core CPU time for the [JSON Schema Bench](https://github.com/guidance-ai/jsonschemabench). The p99 time is 0.5ms, and the p100 time is 20ms. These results are due to the lexer/parser split and several [optimizations](https://github.com/guidance-ai/llguidance/blob/main/docs/optimizations.md).\n\n[5] (来源: server-README.md | 标题: LLaMA.cpp HTTP Server > API Endpoints > POST `/detokenize`: Convert tokens to text | 行: 786-790)\n### POST `/detokenize`: Convert tokens to text\n\n*Options:*\n\n`tokens`: Set the tokens to detokenize.\n\n【问题】\nWhat does the /tokenize endpoint do?\n请直接给出答案，每条事实后标注 [n]；资料不足时只写“资料不足，无法回答”。",
+  "prompt_budget": 3000,
+  "prompt_tokens": 1308,
+  "question": "What does the /tokenize endpoint do?",
+  "top_k": 5,
+  "usage": {
+    "completion_tokens": 22,
+    "prompt_tokens": 1337
+  },
+  "used_hits": [
+    {
+      "chunk_id": "c0100bfe6aacae4f",
+      "citation": 1,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server",
+        "API Endpoints",
+        "POST `/tokenize`: Tokenize a given text"
+      ],
+      "line_end": 781,
+      "line_start": 741,
+      "score": 0.7391339636233496,
+      "source": "server-README.md"
+    },
+    {
+      "chunk_id": "c3d29f402efe6cc7",
+      "citation": 2,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server",
+        "API Endpoints",
+        "POST `/embeddings`: non-OpenAI-compatible embeddings API"
+      ],
+      "line_end": 1156,
+      "line_start": 1118,
+      "score": 0.7223965242778785,
+      "source": "server-README.md"
+    },
+    {
+      "chunk_id": "4197458c3ab873ef",
+      "citation": 3,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server",
+        "OpenAI-compatible API Endpoints",
+        "POST `/v1/chat/completions`: OpenAI-compatible Chat Completions API"
+      ],
+      "line_end": 1665,
+      "line_start": 1645,
+      "score": 0.712445579310095,
+      "source": "server-README.md"
+    },
+    {
+      "chunk_id": "423aca8fe7a353c7",
+      "citation": 4,
+      "heading_path": [
+        "LLGuidance Support in llama.cpp",
+        "Performance"
+      ],
+      "line_end": 28,
+      "line_start": 26,
+      "score": 0.709407501891777,
+      "source": "llguidance.md"
+    },
+    {
+      "chunk_id": "e02eac95742e5f8d",
+      "citation": 5,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server",
+        "API Endpoints",
+        "POST `/detokenize`: Convert tokens to text"
+      ],
+      "line_end": 790,
+      "line_start": 786,
+      "score": 0.6895780829193814,
+      "source": "server-README.md"
+    }
+  ]
+}

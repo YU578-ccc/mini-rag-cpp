@@ -9,6 +9,12 @@ cmake-build-*/
 models/
 *.gguf
 data/index/
+data/chunks.jsonl
+
+# Local runtime logs / temporary P1 files (keep the curated smoke evidence)
+artifacts/p1/server-*.log
+artifacts/p1/server-*.pid
+artifacts/p1/vectors-run-*.f32
 
 # Local environments
 .venv/

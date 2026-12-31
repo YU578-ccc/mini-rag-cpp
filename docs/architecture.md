@@ -1,6 +1,7 @@
 # Architecture — MiniRAG-C++ v0
 
-> 状态：**设计稿（P0 结束，2026-12-27）**。目前还没有应用代码；下面标注 `[P1]` 的模块是下一步要实现的第一个闭环，`[P3]` / 可选的是后续增强。
+> 状态：**P1 已实现并验收（2026-12-31）**。下面标注 `[P1]` 的模块已经落地，`[P3]` / 可选仍是后续增强；
+> 实际实现与验收见 [README](../README.md) 和 [artifacts/p1/verification.md](../artifacts/p1/verification.md)。
 > 相关：[scoping.md](scoping.md) · [README](../README.md) · [PROJECT_PLAN.md](../../project-plan/PROJECT_PLAN.md) · [SOURCE.md](../data/corpus/SOURCE.md)
 
 ## 1. 上下文
@@ -166,21 +167,25 @@ P1 的 HTTP/JSON 用单头文件库（`cpp-httplib` + `nlohmann/json`，CMake Fe
 - 配置（端口、模型名、top-k、chunk 参数）通过命令行/配置文件传入；默认值写进 README。
 - 开始时的默认值：`chunk_size=400 tokens`、`overlap=80`、`top_k=5`；这些是起点，P4 用评测说话。
 
-## 8. 初始 prompt 契约（P1 落地）
+## 8. 现行 prompt 契约（P1 已落地）
 
 ```text
-你是严谨的文档问答助手。只允许使用【资料】中的信息回答。
-每个结论后必须标注来源编号，如 [1]。
-如果资料不足以回答，请回答“资料不足，无法回答”，不要猜测。
+请只根据【资料】回答【问题】。如果资料中有相关信息，请用中文给出简洁答案，不要回答“资料不足”。
+每条事实后用 [1] 这样的编号标注来源；答案正文中必须出现编号，例如在句末写 [1]，不能省略。
+只有当资料完全无关时，才回答“资料不足，无法回答”。
+
 【资料】
-[1] (来源: source > heading) ...
+[1] (来源: source | 标题: heading path | 行: a-b)
+...
 [2] ...
-【问题】...
+【问题】
+...
 ```
 
 - 资料块按编号传给模型；答案里的 `[n]` 回查 prompt 中对应 chunk。
 - 超 token 预算时按排名从低到高去掉 chunk，不截断模型提示中的规则；绝不让上下文撑爆窗口。
 - 保存每次 `ask` 的 prompt/返回（日志）用于 debug 与失败分析。
+- 实际 prompt 中不要把 `[n]` 写成占位符（3B 模型会原样输出）；只写“例如 [1]”。
 
 ## 9. P1 实现顺序与退出标准
 

@@ -1,0 +1,14 @@
+========== Q4: What does the llama-server /health endpoint return? ==========
+ask: prompt tokens = 1122 (budget 3000), used sources = 5 / 5
+[1] llama-server /health endpoint returns:
+
+- HTTP status code 503: Body: `{"error": {"code": 503, "message": "Loading model", "type": "unavailable_error"}}`
+- HTTP status code 200: Body: `{"status": "ok" }`
+
+--- Sources ---
+[1] chunk=d1674af16930ae46 | 来源: server-README.md | 标题: LLaMA.cpp HTTP Server > API Endpoints > GET `/health`: Returns health check result | 行: 534-545 | score=0.7488
+[2] chunk=e084901ecfa2e070 | 来源: server-README.md | 标题: LLaMA.cpp HTTP Server > Service mode (run as daemon) > Service socket and endpoints | 行: 2756-2771 | score=0.7373
+[3] chunk=6e1ff2bf9daf9046 | 来源: server-README.md | 标题: LLaMA.cpp HTTP Server > Server tools | 行: 2181-2187 | score=0.7240
+[4] chunk=ba67c810eb730921 | 来源: llama.cpp-README.md | 标题: llama.cpp | 行: 16-18 | score=0.7240
+[5] chunk=1a5c6a41df7e72ca | 来源: server-README.md | 标题: LLaMA.cpp HTTP Server > Quick Start > Windows | 行: 501-510 | score=0.7234
+ask: log saved to artifacts/p1/ask-logs/ask-20261231-153042-118.json

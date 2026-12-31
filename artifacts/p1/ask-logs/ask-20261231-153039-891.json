@@ -1,0 +1,141 @@
+{
+  "all_hits": [
+    {
+      "chunk_id": "57138c83171b9ee7",
+      "citation": 0,
+      "heading_path": [
+        "Install pre-built version of llama.cpp",
+        "Homebrew (Mac and Linux)"
+      ],
+      "line_end": 52,
+      "line_start": 46,
+      "score": 0.8714185299102645,
+      "source": "install.md"
+    },
+    {
+      "chunk_id": "a71b1282eb1b1070",
+      "citation": 0,
+      "heading_path": [
+        "Install pre-built version of llama.cpp"
+      ],
+      "line_end": 9,
+      "line_start": 1,
+      "score": 0.8489958339420318,
+      "source": "install.md"
+    },
+    {
+      "chunk_id": "762ab185e6df449b",
+      "citation": 0,
+      "heading_path": [
+        "Build llama.cpp locally",
+        "Vulkan",
+        "For Windows Users:"
+      ],
+      "line_end": 530,
+      "line_start": 501,
+      "score": 0.8089757056135826,
+      "source": "build.md"
+    },
+    {
+      "chunk_id": "168523a723fdfc15",
+      "citation": 0,
+      "heading_path": [
+        "llama.cpp",
+        "Quick start"
+      ],
+      "line_end": 59,
+      "line_start": 26,
+      "score": 0.8020662224591734,
+      "source": "llama.cpp-README.md"
+    },
+    {
+      "chunk_id": "a91d9a52c14b8209",
+      "citation": 0,
+      "heading_path": [
+        "LLGuidance Support in llama.cpp",
+        "Building"
+      ],
+      "line_end": 18,
+      "line_start": 7,
+      "score": 0.7965703075227658,
+      "source": "llguidance.md"
+    }
+  ],
+  "answer": "要使用 Homebrew 安装 llama.cpp，你可以运行以下命令：\n\n```sh\nbrew install llama.cpp\n```\n\n[1]",
+  "chat_url": "http://127.0.0.1:8080",
+  "created_at": "2026-12-31T07:30:39Z",
+  "embed_url": "http://127.0.0.1:8081",
+  "finish_reason": "stop",
+  "max_tokens": 512,
+  "prompt": "请只根据【资料】回答【问题】。如果资料中有相关信息，请用中文给出简洁答案，不要回答“资料不足”。\n每条事实后用 [1] 这样的编号标注来源；答案正文中必须出现编号，例如在句末写 [1]，不能省略。\n只有当资料完全无关时，才回答“资料不足，无法回答”。\n\n【资料】\n[1] (来源: install.md | 标题: Install pre-built version of llama.cpp > Homebrew (Mac and Linux) | 行: 46-52)\n## Homebrew (Mac and Linux)\n\n```sh\nbrew install llama.cpp\n```\n\nThe formula is automatically updated with new `llama.cpp` releases. More info: https://github.com/ggml-org/llama.cpp/discussions/7668\n\n[2] (来源: install.md | 标题: Install pre-built version of llama.cpp | 行: 1-9)\n# Install pre-built version of llama.cpp\n\n| Install via | Windows | Mac  | Linux |\n|-------------|---------|------|-------|\n| conda-forge | ✅      | ✅   | ✅   |\n| Winget      | ✅      |      |      |\n| Homebrew    |         | ✅   | ✅   |\n| MacPorts    |         | ✅   |      |\n| Nix         |         | ✅   | ✅   |\n\n[3] (来源: build.md | 标题: Build llama.cpp locally > Vulkan > For Windows Users: | 行: 501-530)\nGo into your `llama.cpp` directory and right click, select `Open Git Bash Here` and then run the following commands\n\n```\ncmake -B build -DGGML_VULKAN=ON\ncmake --build build --config Release\n```\n\nNow you can load the model in conversation mode using `Vulkan`\n\n```sh\nbuild/bin/Release/llama-cli -m \"[PATH TO MODEL]\" -ngl 100 -c 16384 -t 10 -n -2\n```\n\n**MSYS2**\n\nInstall [MSYS2](https://www.msys2.org/) and then run the following commands in a UCRT terminal to install dependencies.\n```sh\npacman -S git \\\n    mingw-w64-ucrt-x86_64-gcc \\\n    mingw-w64-ucrt-x86_64-cmake \\\n    mingw-w64-ucrt-x86_64-vulkan-headers \\\n    mingw-w64-ucrt-x86_64-vulkan-loader \\\n    mingw-w64-ucrt-x86_64-python\n```\n\nBuild from the `llama.cpp` directory. If your MinGW headers default to Windows 8 or earlier, add `-DCMAKE_CXX_FLAGS=-D_WIN32_WINNT=0x0A00` for the CLI.\n```sh\ncmake -B build -DGGML_VULKAN=ON\ncmake --build build --config Release\n```\n\n[4] (来源: llama.cpp-README.md | 标题: llama.cpp > Quick start | 行: 26-59)\n## Quick start\n\nA few options to get `llama.cpp` installed on your machine:\n\n```bash\n# curl\ncurl -LsSf https://llama.app/install.sh | sh\n\n# powershell\nirm https://llama.app/install.ps1 | iex\n```\n\n- Visit https://llama.app and follow the instructions\n- Run with Docker - see our [Docker documentation](docs/docker.md)\n- Download pre-built binaries from the [releases page](https://github.com/ggml-org/llama.cpp/releases)\n- Build from source by cloning this repository - check out [our build guide](docs/build.md)\n\nOnce installed:\n\n```sh\n# Download and run a model directly from Hugging Face\nllama cli -hf ggml-org/Qwen3.5-0.8B-GGUF\n\n# Launch OpenAI-compatible API server\nllama serve -hf ggml-org/Qwen3.5-0.8B-GGUF\n```\n\n<table align=\"center\">\n    <tr>\n        <td align=\"center\" width=50%>\n            <img width=\"1310\" height=\"888\" alt=\"VLM session with `llama cli`\" src=\"https://github.com/user-attachments/assets/88726b48-1713-48aa-a525-95a02e78afc4\" />\n            <i>VLM session with <b>llama cli</b></i>\n        </td>\n        <td align=\"center\">\n\n[5] (来源: llguidance.md | 标题: LLGuidance Support in llama.cpp > Building | 行: 7-18)\n## Building\n\nTo enable LLGuidance support, build llama.cpp with the `LLAMA_LLGUIDANCE` option:\n\n```sh\ncmake -B build -DLLAMA_LLGUIDANCE=ON\nmake -C build -j\n```\n\nFor Windows use `cmake --build build --config Release` instead of `make`.\n\nThis requires the Rust compiler and the `cargo` tool to be [installed](https://www.rust-lang.org/tools/install).\n\n【问题】\nHow do I install llama.cpp with Homebrew?\n",
+  "prompt_budget": 3000,
+  "prompt_tokens": 1180,
+  "question": "How do I install llama.cpp with Homebrew?",
+  "top_k": 5,
+  "usage": {
+    "completion_tokens": 29,
+    "prompt_tokens": 1209
+  },
+  "used_hits": [
+    {
+      "chunk_id": "57138c83171b9ee7",
+      "citation": 1,
+      "heading_path": [
+        "Install pre-built version of llama.cpp",
+        "Homebrew (Mac and Linux)"
+      ],
+      "line_end": 52,
+      "line_start": 46,
+      "score": 0.8714185299102645,
+      "source": "install.md"
+    },
+    {
+      "chunk_id": "a71b1282eb1b1070",
+      "citation": 2,
+      "heading_path": [
+        "Install pre-built version of llama.cpp"
+      ],
+      "line_end": 9,
+      "line_start": 1,
+      "score": 0.8489958339420318,
+      "source": "install.md"
+    },
+    {
+      "chunk_id": "762ab185e6df449b",
+      "citation": 3,
+      "heading_path": [
+        "Build llama.cpp locally",
+        "Vulkan",
+        "For Windows Users:"
+      ],
+      "line_end": 530,
+      "line_start": 501,
+      "score": 0.8089757056135826,
+      "source": "build.md"
+    },
+    {
+      "chunk_id": "168523a723fdfc15",
+      "citation": 4,
+      "heading_path": [
+        "llama.cpp",
+        "Quick start"
+      ],
+      "line_end": 59,
+      "line_start": 26,
+      "score": 0.8020662224591734,
+      "source": "llama.cpp-README.md"
+    },
+    {
+      "chunk_id": "a91d9a52c14b8209",
+      "citation": 5,
+      "heading_path": [
+        "LLGuidance Support in llama.cpp",
+        "Building"
+      ],
+      "line_end": 18,
+      "line_start": 7,
+      "score": 0.7965703075227658,
+      "source": "llguidance.md"
+    }
+  ]
+}

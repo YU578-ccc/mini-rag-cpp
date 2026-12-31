@@ -1,0 +1,10 @@
+ask: prompt tokens = 758 (budget 3000), used sources = 5 / 5
+资料不足，无法回答。
+
+--- Sources ---
+[1] chunk=5496db8fc231976a | 来源: retrieval-README.md | 标题: llama.cpp/examples/retrieval | 行: 1-6 | score=0.7638
+[2] chunk=48bd81d22253e61d | 来源: server-README.md | 标题: LLaMA.cpp HTTP Server > Usage | 行: 24-28 | score=0.7525
+[3] chunk=eac168b93383db67 | 来源: server-README.md | 标题: LLaMA.cpp HTTP Server > Using multiple models | 行: 2189-2197 | score=0.7286
+[4] chunk=5adb8628a4ace2e4 | 来源: llama.cpp-README.md | 标题: llama.cpp > Description | 行: 20-24 | score=0.7271
+[5] chunk=6fff7a4358633634 | 来源: server-README.md | 标题: LLaMA.cpp HTTP Server | 行: 1-20 | score=0.7221
+ask: log saved to artifacts/p1/ask-logs/ask-20261231-152646-152.json

@@ -1,0 +1,89 @@
+{
+  "all_hits": [
+    {
+      "chunk_id": "5496db8fc231976a",
+      "citation": 0,
+      "heading_path": [
+        "llama.cpp/examples/retrieval"
+      ],
+      "line_end": 6,
+      "line_start": 1,
+      "score": 0.81456423340454,
+      "source": "retrieval-README.md"
+    },
+    {
+      "chunk_id": "5adb8628a4ace2e4",
+      "citation": 0,
+      "heading_path": [
+        "llama.cpp",
+        "Description"
+      ],
+      "line_end": 24,
+      "line_start": 20,
+      "score": 0.7577717035704336,
+      "source": "llama.cpp-README.md"
+    },
+    {
+      "chunk_id": "6fff7a4358633634",
+      "citation": 0,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server"
+      ],
+      "line_end": 20,
+      "line_start": 1,
+      "score": 0.7461070025481031,
+      "source": "server-README.md"
+    }
+  ],
+  "answer": "[1] llama-retrieval 示例演示了基于余弦相似度的简单检索技术。",
+  "chat_url": "http://127.0.0.1:8080",
+  "created_at": "2026-12-31T07:26:56Z",
+  "embed_url": "http://127.0.0.1:8081",
+  "finish_reason": "stop",
+  "max_tokens": 512,
+  "prompt": "你是严谨的文档问答助手。只允许使用【资料】中的信息回答。\n每个结论后必须标注来源编号，如 [1]；不得引用未提供的编号。\n如果资料不足以回答，请只回答“资料不足，无法回答”，不要猜测。\n请使用中文回答。\n\n【资料】\n[1] (来源: retrieval-README.md | 标题: llama.cpp/examples/retrieval | 行: 1-6)\n# llama.cpp/examples/retrieval\n\nDemonstration of simple retrieval technique based on cosine similarity\n\nMore info:\nhttps://github.com/ggml-org/llama.cpp/pull/6193\n\n[2] (来源: llama.cpp-README.md | 标题: llama.cpp > Description | 行: 20-24)\n## Description\n\nThe main goal of `llama.cpp` is to enable LLM (and MLLM) inference with minimal setup and state-of-the-art performance on a wide range of hardware - locally and in the cloud.\n\nThe `llama.cpp` project is built on top of the [ggml](https://github.com/ggml-org/ggml) library.\n\n[3] (来源: server-README.md | 标题: LLaMA.cpp HTTP Server | 行: 1-20)\n# LLaMA.cpp HTTP Server\n\nFast, lightweight, pure C/C++ HTTP server based on [httplib](https://github.com/yhirose/cpp-httplib), [nlohmann::json](https://github.com/nlohmann/json) and **llama.cpp**.\n\nSet of LLM REST APIs and Llama Chat, a built-in chat app, to interact with llama.cpp.\n\n**Features:**\n * LLM inference of F16 and quantized models on GPU and CPU\n * [OpenAI API](https://github.com/openai/openai-openapi) compatible chat completions, responses, and embeddings routes\n * [Anthropic Messages API](https://docs.anthropic.com/en/api/messages) compatible chat completions\n * Reranking endpoint (https://github.com/ggml-org/llama.cpp/pull/9510)\n * Parallel decoding with multi-user support\n * Continuous batching\n * Multimodal ([documentation](../../docs/multimodal.md)) / with OpenAI-compatible API support\n * Monitoring endpoints\n * Schema-constrained JSON response format\n * Prefilling of assistant messages similar to the Claude API\n * [Function calling](../../docs/function-calling.md) / tool use for ~any model\n * Speculative decoding\n * Llama Chat, an easy-to-use built-in chat app\n\n【问题】\nWhat does the llama-retrieval example demonstrate?\n请根据以上资料回答问题，并在相关句子末尾标注来源编号。",
+  "prompt_budget": 3000,
+  "prompt_tokens": 581,
+  "question": "What does the llama-retrieval example demonstrate?",
+  "top_k": 3,
+  "usage": {
+    "completion_tokens": 21,
+    "prompt_tokens": 610
+  },
+  "used_hits": [
+    {
+      "chunk_id": "5496db8fc231976a",
+      "citation": 1,
+      "heading_path": [
+        "llama.cpp/examples/retrieval"
+      ],
+      "line_end": 6,
+      "line_start": 1,
+      "score": 0.81456423340454,
+      "source": "retrieval-README.md"
+    },
+    {
+      "chunk_id": "5adb8628a4ace2e4",
+      "citation": 2,
+      "heading_path": [
+        "llama.cpp",
+        "Description"
+      ],
+      "line_end": 24,
+      "line_start": 20,
+      "score": 0.7577717035704336,
+      "source": "llama.cpp-README.md"
+    },
+    {
+      "chunk_id": "6fff7a4358633634",
+      "citation": 3,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server"
+      ],
+      "line_end": 20,
+      "line_start": 1,
+      "score": 0.7461070025481031,
+      "source": "server-README.md"
+    }
+  ]
+}

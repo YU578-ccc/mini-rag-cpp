@@ -1,0 +1,20 @@
+========== Q5: What does the /tokenize endpoint do? ==========
+ask: prompt tokens = 1261 (budget 3000), used sources = 5 / 5
+/`tokenize`` endpoint 将给定的文本进行分词。它接受一个名为 `content` 的必填参数，表示要分词的文本。此外，还有可选参数 `add_special`、`parse_special` 和 `with_pieces`。如果 `add_special` 为 `true`，并且 `parse_special` 为 `true`，则在分词结果中插入特殊标记（如 `BOS`）。`with_pieces` 参数决定是否返回包含 `id` 和 `piece` 字段的分词结果对象，其中 `piece` 字段为字符串（如果分词片段是有效的 Unicode）或字节列表（否则）。如果 `with_pieces` 为 `false`，则返回仅包含分词 ID 的数组。例如，对于输入 'á'（UTF8 十六进制：C3 A1），在 tinyllama/stories260k 模型上，分词结果可能是：
+```json
+{
+  "tokens": [
+    {"id": 198, "piece": [195]}, // hex C3
+    {"id": 164, "piece": [161]} // hex A1
+  ]
+}
+```
+[1]
+
+--- Sources ---
+[1] chunk=c0100bfe6aacae4f | 来源: server-README.md | 标题: LLaMA.cpp HTTP Server > API Endpoints > POST `/tokenize`: Tokenize a given text | 行: 741-781 | score=0.7391
+[2] chunk=c3d29f402efe6cc7 | 来源: server-README.md | 标题: LLaMA.cpp HTTP Server > API Endpoints > POST `/embeddings`: non-OpenAI-compatible embeddings API | 行: 1118-1156 | score=0.7224
+[3] chunk=4197458c3ab873ef | 来源: server-README.md | 标题: LLaMA.cpp HTTP Server > OpenAI-compatible API Endpoints > POST `/v1/chat/completions`: OpenAI-compatible Chat Completions API | 行: 1645-1665 | score=0.7124
+[4] chunk=423aca8fe7a353c7 | 来源: llguidance.md | 标题: LLGuidance Support in llama.cpp > Performance | 行: 26-28 | score=0.7094
+[5] chunk=e02eac95742e5f8d | 来源: server-README.md | 标题: LLaMA.cpp HTTP Server > API Endpoints > POST `/detokenize`: Convert tokens to text | 行: 786-790 | score=0.6896
+ask: log saved to artifacts/p1/ask-logs/ask-20261231-153047-652.json

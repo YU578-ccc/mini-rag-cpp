@@ -1,0 +1,102 @@
+index: corpus files = 25
+  chunked [1/25] android.md: 8 chunks
+  chunked [2/25] autoparser.md: 42 chunks
+  chunked [3/25] build-profiling.md: 9 chunks
+  chunked [4/25] build-riscv64-spacemit.md: 14 chunks
+  chunked [5/25] build-s390x.md: 23 chunks
+  chunked [6/25] build.md: 85 chunks
+  chunked [7/25] completions.md: 2 chunks
+  chunked [8/25] docker.md: 17 chunks
+  chunked [9/25] embedding-README.md: 9 chunks
+  chunked [10/25] function-calling.md: 28 chunks
+  chunked [11/25] install.md: 6 chunks
+  chunked [12/25] llama.cpp-README.md: 13 chunks
+  chunked [13/25] llguidance.md: 7 chunks
+  chunked [14/25] models.md: 4 chunks
+  chunked [15/25] moe-cache.md: 9 chunks
+  chunked [16/25] multi-gpu.md: 14 chunks
+  chunked [17/25] multimodal.md: 8 chunks
+  chunked [18/25] ops.md: 16 chunks
+  chunked [19/25] preset.md: 6 chunks
+  chunked [20/25] release.md: 5 chunks
+  chunked [21/25] retrieval-README.md: 3 chunks
+  chunked [22/25] server-README.md: 196 chunks
+  chunked [23/25] speculative.md: 41 chunks
+  chunked [24/25] tts-norm-patterns.md: 15 chunks
+  chunked [25/25] xcframework.md: 1 chunks
+index: total chunks = 581, tokens = 150909, max chunk tokens = 400
+  embedded [8/581]
+  embedded [16/581]
+  embedded [24/581]
+  embedded [32/581]
+  embedded [40/581]
+  embedded [48/581]
+  embedded [56/581]
+  embedded [64/581]
+  embedded [72/581]
+  embedded [80/581]
+  embedded [88/581]
+  embedded [96/581]
+  embedded [104/581]
+  embedded [112/581]
+  embedded [120/581]
+  embedded [128/581]
+  embedded [136/581]
+  embedded [144/581]
+  embedded [152/581]
+  embedded [160/581]
+  embedded [168/581]
+  embedded [176/581]
+  embedded [184/581]
+  embedded [192/581]
+  embedded [200/581]
+  embedded [208/581]
+  embedded [216/581]
+  embedded [224/581]
+  embedded [232/581]
+  embedded [240/581]
+  embedded [248/581]
+  embedded [256/581]
+  embedded [264/581]
+  embedded [272/581]
+  embedded [280/581]
+  embedded [288/581]
+  embedded [296/581]
+  embedded [304/581]
+  embedded [312/581]
+  embedded [320/581]
+  embedded [328/581]
+  embedded [336/581]
+  embedded [344/581]
+  embedded [352/581]
+  embedded [360/581]
+  embedded [368/581]
+  embedded [376/581]
+  embedded [384/581]
+  embedded [392/581]
+  embedded [400/581]
+  embedded [408/581]
+  embedded [416/581]
+  embedded [424/581]
+  embedded [432/581]
+  embedded [440/581]
+  embedded [448/581]
+  embedded [456/581]
+  embedded [464/581]
+  embedded [472/581]
+  embedded [480/581]
+  embedded [488/581]
+  embedded [496/581]
+  embedded [504/581]
+  embedded [512/581]
+  embedded [520/581]
+  embedded [528/581]
+  embedded [536/581]
+  embedded [544/581]
+  embedded [552/581]
+  embedded [560/581]
+  embedded [568/581]
+  embedded [576/581]
+  embedded [581/581]
+index: wrote data/index/vectors.f32, data/index/meta.json, and data/chunks.jsonl
+index: dim = 768, chunk_count = 581

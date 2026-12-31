@@ -1,0 +1,8 @@
+ask: prompt tokens = 581 (budget 3000), used sources = 3 / 3
+[1] llama-retrieval 示例演示了基于余弦相似度的简单检索技术。
+
+--- Sources ---
+[1] chunk=5496db8fc231976a | 来源: retrieval-README.md | 标题: llama.cpp/examples/retrieval | 行: 1-6 | score=0.8146
+[2] chunk=5adb8628a4ace2e4 | 来源: llama.cpp-README.md | 标题: llama.cpp > Description | 行: 20-24 | score=0.7578
+[3] chunk=6fff7a4358633634 | 来源: server-README.md | 标题: LLaMA.cpp HTTP Server | 行: 1-20 | score=0.7461
+ask: log saved to artifacts/p1/ask-logs/ask-20261231-152656-007.json

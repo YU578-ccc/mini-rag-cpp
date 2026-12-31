@@ -1,0 +1,18 @@
+[1/1] Cleaning all built files...
+Cleaning... 16 files.
+[1/16] Building C object CMakeFiles/mini_rag_third_party.dir/third_party/hash/sha256/sha256.c.o
+[2/16] Building CXX object CMakeFiles/mini_rag_third_party.dir/third_party/hash/hash.cpp.o
+[3/16] Building CXX object CMakeFiles/mini_rag_core.dir/src/prompt.cpp.o
+[4/16] Building CXX object CMakeFiles/mini_rag_core.dir/src/vector_index.cpp.o
+[5/16] Building CXX object CMakeFiles/test_chunker.dir/tests/test_chunker.cpp.o
+[6/16] Building CXX object CMakeFiles/mini_rag_core.dir/src/chunker.cpp.o
+[7/16] Building CXX object CMakeFiles/test_retrieval.dir/tests/test_retrieval.cpp.o
+[8/16] Building CXX object CMakeFiles/mini_rag_core.dir/src/chat_client.cpp.o
+[9/16] Building CXX object CMakeFiles/mini_rag_core.dir/src/embedding_client.cpp.o
+[10/16] Building CXX object CMakeFiles/mini-rag.dir/src/main.cpp.o
+[11/16] Building CXX object CMakeFiles/mini_rag_third_party.dir/third_party/httplib/httplib.cpp.o
+[12/16] Linking CXX static library libmini_rag_third_party.a
+[13/16] Linking CXX static library libmini_rag_core.a
+[14/16] Linking CXX executable test_chunker
+[15/16] Linking CXX executable test_retrieval
+[16/16] Linking CXX executable mini-rag

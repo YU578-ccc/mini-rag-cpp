@@ -1,0 +1,145 @@
+{
+  "all_hits": [
+    {
+      "chunk_id": "d1674af16930ae46",
+      "citation": 0,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server",
+        "API Endpoints",
+        "GET `/health`: Returns health check result"
+      ],
+      "line_end": 545,
+      "line_start": 534,
+      "score": 0.7487947431543909,
+      "source": "server-README.md"
+    },
+    {
+      "chunk_id": "e084901ecfa2e070",
+      "citation": 0,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server",
+        "Service mode (run as daemon)",
+        "Service socket and endpoints"
+      ],
+      "line_end": 2771,
+      "line_start": 2756,
+      "score": 0.7373420785848382,
+      "source": "server-README.md"
+    },
+    {
+      "chunk_id": "6e1ff2bf9daf9046",
+      "citation": 0,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server",
+        "Server tools"
+      ],
+      "line_end": 2187,
+      "line_start": 2181,
+      "score": 0.7240021898447567,
+      "source": "server-README.md"
+    },
+    {
+      "chunk_id": "ba67c810eb730921",
+      "citation": 0,
+      "heading_path": [
+        "llama.cpp"
+      ],
+      "line_end": 18,
+      "line_start": 16,
+      "score": 0.7239968253117448,
+      "source": "llama.cpp-README.md"
+    },
+    {
+      "chunk_id": "1a5c6a41df7e72ca",
+      "citation": 0,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server",
+        "Quick Start",
+        "Windows"
+      ],
+      "line_end": 510,
+      "line_start": 501,
+      "score": 0.7234422820656046,
+      "source": "server-README.md"
+    }
+  ],
+  "answer": "[1] GET `/health` 返回健康检查结果。[1]",
+  "chat_url": "http://127.0.0.1:8080",
+  "created_at": "2026-12-31T07:27:44Z",
+  "embed_url": "http://127.0.0.1:8081",
+  "finish_reason": "stop",
+  "max_tokens": 512,
+  "prompt": "你是严谨的文档问答助手。只允许使用【资料】中的信息回答。\n如果资料不足以回答，请只回答“资料不足，无法回答”，不要猜测。\n\n【回答要求】\n1. 使用中文，直接回答问题，不要复述问题或资料原文。\n2. 每条事实或结论后必须标注来源编号，例如 [1]。\n3. 只能引用【资料】中存在的编号；即使只有一个来源，也要在句末写 [1]。\n\n【资料】\n[1] (来源: server-README.md | 标题: LLaMA.cpp HTTP Server > API Endpoints > GET `/health`: Returns health check result | 行: 534-545)\n### GET `/health`: Returns health check result\n\nThis endpoint is public (no API key check). `/v1/health` also works.\n\n**Response format**\n\n- HTTP status code 503\n  - Body: `{\"error\": {\"code\": 503, \"message\": \"Loading model\", \"type\": \"unavailable_error\"}}`\n  - Explanation: the model is still being loaded.\n- HTTP status code 200\n  - Body: `{\"status\": \"ok\" }`\n  - Explanation: the model is successfully loaded and the server is ready.\n\n[2] (来源: server-README.md | 标题: LLaMA.cpp HTTP Server > Service mode (run as daemon) > Service socket and endpoints | 行: 2756-2771)\n### Service socket and endpoints\n\n`llama service` talks to the router over a UNIX socket. Run `llama service status` to see its path. By default, `service.sock` is in `~/.llama` on Linux and macOS or `%LOCALAPPDATA%\\llama` on Windows, or in `$LLAMA_HOME` when it is set. The same directory contains `service.json` (PID, address and startup arguments) and `service.log` (background output). A service started by an older build keeps its files in `~/.config/llama.cpp` (`%APPDATA%\\llama.cpp` on Windows), where `llama service` finds it until it stops.\n\n**Anyone with access to the socket can use the entire router API without an API key**, even when `--api-key` is set on the HTTP listener. Keep the socket and its directory private.\n\n```sh\ncurl --unix-socket \"$HOME/.llama/service.sock\" http://localhost/service/status\n```\n\nTo expose the same API on a standalone router, run `llama-server --service-sock PATH` without a model. The path must end in `.sock`. Unlike `--host PATH.sock`, `--service-sock` adds these endpoints, available only on the service socket:\n\n| Endpoint | Description |\n| --- | --- |\n| `GET /service/status` | Get the PID, address, socket path, build and running models. |\n| `POST /service/spawn` | Start a model with its own arguments and return its name. See below. |\n\n[3] (来源: server-README.md | 标题: LLaMA.cpp HTTP Server > Server tools | 行: 2181-2187)\n## Server tools\n\nThe server exposes a REST API under `/tools` that allows Llama Chat to call server tools. This endpoint is intended to be used internally by Llama Chat and subject to change or to be removed in the future.\n\n**Please do NOT use this endpoint in a downstream application**\n\nFor further documentation about this endpoint, please refer to [server internal documentation](./README-dev.md)\n\n[4] (来源: llama.cpp-README.md | 标题: llama.cpp | 行: 16-18)\nj%20OR%20author%3AAaronStGeorge%20OR%20author%3Aanavp-nvidia%20OR%20author%3AGeramy%20OR%20author%3Atboinovski1%20OR%20author%3Awanghqc)%20sort%3Aupdated-desc) / [dev stats](https://github.com/ggml-org/llama.cpp-dev) / [lib llama API](https://github.com/ggml-org/llama.cpp/issues/9289) / [llama-server REST API](https://github.com/ggml-org/llama.cpp/issues/9291)\n\n</div>\n\n[5] (来源: server-README.md | 标题: LLaMA.cpp HTTP Server > Quick Start > Windows | 行: 501-510)\n### Windows\n\n```powershell\nllama-server.exe -m models\\7B\\ggml-model.gguf -c 2048\n```\n\nThe above command will start a server that by default listens on `127.0.0.1:9931`.\nYou can consume the endpoints with Postman or NodeJS with axios library. You can visit the web front end at the same url.\n\nBy default, `llama serve` with a model uses a background router and starts it if needed. Models started from different terminals use the same host and port. See [Service mode (run as daemon)](#service-mode-run-as-daemon).\n\n【问题】\nWhat does the llama-server /health endpoint return?\n请直接给出答案，每条事实后标注 [n]；资料不足时只写“资料不足，无法回答”。",
+  "prompt_budget": 3000,
+  "prompt_tokens": 1169,
+  "question": "What does the llama-server /health endpoint return?",
+  "top_k": 5,
+  "usage": {
+    "completion_tokens": 16,
+    "prompt_tokens": 1198
+  },
+  "used_hits": [
+    {
+      "chunk_id": "d1674af16930ae46",
+      "citation": 1,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server",
+        "API Endpoints",
+        "GET `/health`: Returns health check result"
+      ],
+      "line_end": 545,
+      "line_start": 534,
+      "score": 0.7487947431543909,
+      "source": "server-README.md"
+    },
+    {
+      "chunk_id": "e084901ecfa2e070",
+      "citation": 2,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server",
+        "Service mode (run as daemon)",
+        "Service socket and endpoints"
+      ],
+      "line_end": 2771,
+      "line_start": 2756,
+      "score": 0.7373420785848382,
+      "source": "server-README.md"
+    },
+    {
+      "chunk_id": "6e1ff2bf9daf9046",
+      "citation": 3,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server",
+        "Server tools"
+      ],
+      "line_end": 2187,
+      "line_start": 2181,
+      "score": 0.7240021898447567,
+      "source": "server-README.md"
+    },
+    {
+      "chunk_id": "ba67c810eb730921",
+      "citation": 4,
+      "heading_path": [
+        "llama.cpp"
+      ],
+      "line_end": 18,
+      "line_start": 16,
+      "score": 0.7239968253117448,
+      "source": "llama.cpp-README.md"
+    },
+    {
+      "chunk_id": "1a5c6a41df7e72ca",
+      "citation": 5,
+      "heading_path": [
+        "LLaMA.cpp HTTP Server",
+        "Quick Start",
+        "Windows"
+      ],
+      "line_end": 510,
+      "line_start": 501,
+      "score": 0.7234422820656046,
+      "source": "server-README.md"
+    }
+  ]
+}

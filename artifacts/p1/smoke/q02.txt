@@ -1,0 +1,17 @@
+========== Q2: How do I install llama.cpp with Homebrew? ==========
+ask: prompt tokens = 1180 (budget 3000), used sources = 5 / 5
+要使用 Homebrew 安装 llama.cpp，你可以运行以下命令：
+
+```sh
+brew install llama.cpp
+```
+
+[1]
+
+--- Sources ---
+[1] chunk=57138c83171b9ee7 | 来源: install.md | 标题: Install pre-built version of llama.cpp > Homebrew (Mac and Linux) | 行: 46-52 | score=0.8714
+[2] chunk=a71b1282eb1b1070 | 来源: install.md | 标题: Install pre-built version of llama.cpp | 行: 1-9 | score=0.8490
+[3] chunk=762ab185e6df449b | 来源: build.md | 标题: Build llama.cpp locally > Vulkan > For Windows Users: | 行: 501-530 | score=0.8090
+[4] chunk=168523a723fdfc15 | 来源: llama.cpp-README.md | 标题: llama.cpp > Quick start | 行: 26-59 | score=0.8021
+[5] chunk=a91d9a52c14b8209 | 来源: llguidance.md | 标题: LLGuidance Support in llama.cpp > Building | 行: 7-18 | score=0.7966
+ask: log saved to artifacts/p1/ask-logs/ask-20261231-153039-891.json
