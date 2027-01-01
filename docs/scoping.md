@@ -32,6 +32,8 @@ dense baseline + 评测 + 引用 + 失败案例。
 ## 3. 明确不做（Out of scope）
 
 - **不做前端 / UI**：只用命令行、curl、日志；不做 Web、桌面窗口、浏览器插件。
+  - **例外（2026-12-31 追加）**：为了人工检验 P1，增加了本地只读检验台 `mini-rag serve`（`web/`，仅监听 `127.0.0.1:8090`）。
+    它是验收/展示工具，不是产品前端，也不改变核心实验范围；证据见 `artifacts/p1/verification.md` 第 9 节与 `../project-plan/PROGRESS.md`。
 - **不做通用文档解析**：只处理 Markdown；不做 PDF/DOCX/OCR、图片、扫描件、音视频。（多模态不做。）
 - **不训练 / 不微调模型**：不改 LLM 权重、不自训 embedding、不训练 reranker。
 - **不做 Agentic RAG**：不引入多 Agent、工具调用、任务规划、复杂 graph RAG。
