@@ -17,6 +17,7 @@ artifacts/p1/server-*.pid
 artifacts/p1/vectors-run-*.f32
 artifacts/p1/dashboard.log
 artifacts/p1/dashboard.pid
+artifacts/p4/ablation/
 
 # Local environments
 .venv/

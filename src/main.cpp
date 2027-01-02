@@ -962,16 +962,22 @@ int cmd_serve(const std::vector<std::string>& args) {
         const int ef_search = body.value("ef_search", 50);
         const double rrf_k = body.value("rrf_k", 60.0);
         const int rrf_candidates = body.value("rrf_candidates", 20);
+        const bool dedup = body.value("dedup", true);
+        const std::string reorder = body.value("reorder", "none");
         if (top_k < 1 || top_k > 50 || prompt_budget < 100 || prompt_budget > 4096 ||
-            max_tokens < 1 || max_tokens > 2048 || ef_search < 1 || ef_search > 2000) {
-            throw std::invalid_argument("ask: top_k, prompt_budget, max_tokens, or ef_search is out of range");
+            max_tokens < 1 || max_tokens > 2048 || ef_search < 1 || ef_search > 2000 ||
+            (reorder != "none" && reorder != "lost_in_middle")) {
+            throw std::invalid_argument("ask: invalid parameters");
         }
 
         const auto t0 = std::chrono::steady_clock::now();
         const auto res = execute_retrieval(
             mode, question, static_cast<std::size_t>(top_k), index, bm25, hnsw, options.embed_url,
             static_cast<std::size_t>(ef_search), rrf_k, static_cast<std::size_t>(rrf_candidates));
-        const auto& hits = res.hits;
+        std::vector<SearchHit> hits = dedup ? deduplicate_hits(res.hits, index.chunks) : res.hits;
+        if (reorder == "lost_in_middle") {
+            hits = reorder_lost_in_middle(hits);
+        }
         const auto t1 = std::chrono::steady_clock::now();
 
         ChatClient chat(chat_url);

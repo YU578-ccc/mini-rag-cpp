@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <string>
 #include <unordered_map>
+#include <unordered_set>
 
 std::vector<SearchHit> rrf_fuse(const std::vector<std::vector<SearchHit>>& ranked_lists,
                                 std::size_t k,
@@ -40,4 +42,40 @@ std::vector<SearchHit> rrf_fuse(const std::vector<std::vector<SearchHit>>& ranke
                       });
     hits.resize(result_k);
     return hits;
+}
+
+std::vector<SearchHit> deduplicate_hits(const std::vector<SearchHit>& hits,
+                                        const std::vector<Chunk>& chunks) {
+    std::vector<SearchHit> out;
+    out.reserve(hits.size());
+    std::unordered_set<std::string> seen;
+    seen.reserve(hits.size());
+    for (const SearchHit& hit : hits) {
+        if (hit.index >= chunks.size()) {
+            throw std::out_of_range("deduplicate_hits: hit index out of range");
+        }
+        const Chunk& chunk = chunks[hit.index];
+        const std::string& key = chunk.content_sha256.empty() ? chunk.text : chunk.content_sha256;
+        if (seen.insert(key).second) {
+            out.push_back(hit);
+        }
+    }
+    return out;
+}
+
+std::vector<SearchHit> reorder_lost_in_middle(const std::vector<SearchHit>& hits) {
+    if (hits.size() <= 2) {
+        return hits;
+    }
+    std::vector<SearchHit> out(hits.size());
+    std::size_t left = 0;
+    std::size_t right = hits.size() - 1;
+    for (std::size_t i = 0; i < hits.size(); ++i) {
+        if (i % 2 == 0) {
+            out[left++] = hits[i];
+        } else {
+            out[right--] = hits[i];
+        }
+    }
+    return out;
 }

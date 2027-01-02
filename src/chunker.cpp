@@ -176,8 +176,14 @@ std::vector<std::string> split_long_line(const std::string& line,
         std::size_t best = pos;
         while (low <= high) {
             const std::size_t mid = low + (high - low) / 2;
-            if (count_tokens(line.substr(pos, mid - pos)) <= limit) {
-                best = mid;
+            // Align probe endpoint to a UTF-8 code-point boundary before sending to JSON /tokenize.
+            std::size_t probe = mid;
+            while (probe > pos && probe < line.size() &&
+                   (static_cast<unsigned char>(line[probe]) & 0xC0) == 0x80) {
+                --probe;
+            }
+            if (probe <= pos || count_tokens(line.substr(pos, probe - pos)) <= limit) {
+                best = std::max(best, probe);
                 low = mid + 1;
             } else {
                 if (mid == 0) {

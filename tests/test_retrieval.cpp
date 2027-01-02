@@ -110,6 +110,29 @@ void test_hnsw_matches_flat() {
     require(hits[1].index == 3, "hnsw second nearest match");
 }
 
+void test_deduplicate_and_reorder_and_empty() {
+    require(rrf_fuse({}, 5, 60.0).empty(), "rrf empty input");
+    require(rrf_fuse({{}}, 5, 60.0).empty(), "rrf single empty list");
+
+    std::vector<Chunk> chunks(3);
+    chunks[0].content_sha256 = "aaa";
+    chunks[1].content_sha256 = "bbb";
+    chunks[2].content_sha256 = "aaa";  // duplicate content of chunk 0
+
+    const std::vector<SearchHit> dup_hits{{0, 0.9}, {2, 0.85}, {1, 0.8}};
+    const auto deduped = deduplicate_hits(dup_hits, chunks);
+    require(deduped.size() == 2, "deduplicate should drop duplicate sha256");
+    require(deduped[0].index == 0 && deduped[1].index == 1, "deduplicate preserves highest-ranked order");
+
+    const std::vector<SearchHit> five{{10, 0.9}, {20, 0.8}, {30, 0.7}, {40, 0.6}, {50, 0.5}};
+    const auto reordered = reorder_lost_in_middle(five);
+    // Expected: [10, 30, 50, 40, 20] -> rank 1 at front, rank 2 at back, lowest in middle
+    require(reordered.size() == 5, "reorder size");
+    require(reordered[0].index == 10, "rank 1 stays first");
+    require(reordered[4].index == 20, "rank 2 placed at end");
+    require(reordered[2].index == 50, "lowest rank placed in middle");
+}
+
 }  // namespace
 
 int main() {
@@ -118,6 +141,7 @@ int main() {
     test_bm25_tokenizer_and_scoring();
     test_rrf_fusion();
     test_hnsw_matches_flat();
+    test_deduplicate_and_reorder_and_empty();
     std::cout << "test_retrieval: all tests passed\n";
     return 0;
 }

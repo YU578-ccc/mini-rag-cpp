@@ -1,0 +1,8240 @@
+{
+  "config": {
+    "name": "p4_chunk320_hybrid",
+    "created_at": "2027-01-02T07:48:56+00:00",
+    "git_commit": "03a6288049922dead251e36532f0e1d8979c659e",
+    "git_dirty": true,
+    "questions_file": "eval/questions.jsonl",
+    "questions_sha256": "ae6036847abd939a121733a3675b532444972c3e4b21a1dbf2836b63f5d0ec0a",
+    "question_count": 60,
+    "chunks_file": "artifacts/p4/ablation/chunks_320.jsonl",
+    "chunks_sha256": "a489f568e31739fb7815b3b1fa7e14ae812bb71220b2e05bc0c5506a8828ca1e",
+    "index_meta": {
+      "batch_size": 8,
+      "chunk_count": 680,
+      "chunk_size": 320,
+      "chunks_sha256": "a489f568e31739fb7815b3b1fa7e14ae812bb71220b2e05bc0c5506a8828ca1e",
+      "corpus_file_count": 25,
+      "created_at": "2027-01-02T07:48:52Z",
+      "dim": 768,
+      "embed_url": "http://127.0.0.1:8081",
+      "embedding_input": "chunk.text",
+      "format": "mini-rag-index-v1",
+      "max_chunk_tokens": 320,
+      "normalized": true,
+      "overlap": 64,
+      "source_commit": "a7309679fed956cbe27856a5e013835b8c658db5",
+      "total_chunk_tokens": 150686,
+      "vectors_file": "vectors.f32"
+    },
+    "retriever": "hybrid (mini-rag serve /api/search)",
+    "mode": "hybrid",
+    "ef_search": null,
+    "rrf_k": 60.0,
+    "rrf_candidates": 20,
+    "embedding_models": [
+      "../models/bge-base-en-v1.5-f16.gguf"
+    ],
+    "chat_models": [
+      "../models/qwen2.5-3b-instruct-q4_k_m.gguf"
+    ],
+    "ks": [
+      1,
+      3,
+      5,
+      10
+    ],
+    "answers": false,
+    "ask": {
+      "top_k": 5,
+      "prompt_budget": 3000,
+      "max_tokens": 512,
+      "temperature": 0.0,
+      "seed": "not set"
+    },
+    "gold_rule": "evidence string verbatim in chunk text (restricted to stated source file)"
+  },
+  "summary": {
+    "retrieval_overall": {
+      "n": 53,
+      "hit@1": 0.717,
+      "hit@3": 0.8302,
+      "hit@5": 0.9057,
+      "hit@10": 0.9811,
+      "recall@1": 0.6509,
+      "recall@3": 0.783,
+      "recall@5": 0.8585,
+      "recall@10": 0.9623,
+      "mrr@10": 0.7963,
+      "ndcg@10": 0.8141
+    },
+    "retrieval_by_type": {
+      "single_fact": {
+        "n": 24,
+        "hit@1": 0.7917,
+        "hit@3": 0.9583,
+        "hit@5": 0.9583,
+        "hit@10": 1.0,
+        "recall@1": 0.7917,
+        "recall@3": 0.9583,
+        "recall@5": 0.9583,
+        "recall@10": 1.0,
+        "mrr@10": 0.874,
+        "ndcg@10": 0.9053
+      },
+      "paraphrase": {
+        "n": 12,
+        "hit@1": 0.4167,
+        "hit@3": 0.5,
+        "hit@5": 0.75,
+        "hit@10": 0.9167,
+        "recall@1": 0.4167,
+        "recall@3": 0.5,
+        "recall@5": 0.75,
+        "recall@10": 0.9167,
+        "mrr@10": 0.5398,
+        "ndcg@10": 0.628
+      },
+      "keyword": {
+        "n": 9,
+        "hit@1": 0.7778,
+        "hit@3": 0.8889,
+        "hit@5": 0.8889,
+        "hit@10": 1.0,
+        "recall@1": 0.7778,
+        "recall@3": 0.8889,
+        "recall@5": 0.8889,
+        "recall@10": 1.0,
+        "mrr@10": 0.8333,
+        "ndcg@10": 0.8729
+      },
+      "multi_hop": {
+        "n": 8,
+        "hit@1": 0.875,
+        "hit@3": 0.875,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@1": 0.4375,
+        "recall@3": 0.5625,
+        "recall@5": 0.6875,
+        "recall@10": 0.875,
+        "mrr@10": 0.9062,
+        "ndcg@10": 0.7535
+      }
+    },
+    "misses_at_5": [
+      "q008",
+      "q028",
+      "q030",
+      "q036",
+      "q042"
+    ],
+    "top1_score": {
+      "answerable_mean": 0.0325,
+      "unanswerable_mean": 0.032,
+      "answerable_min": 0.029877,
+      "unanswerable_max": 0.032787
+    },
+    "search_latency_ms": {
+      "p50": 7.885,
+      "p95": 8.474,
+      "index_only_p50": 0.2538,
+      "index_only_p95": 0.2689,
+      "note": "search_ms includes query embedding HTTP call (for dense/hybrid/hnsw) + index scan; index_only excludes embedding HTTP"
+    }
+  },
+  "per_question": [
+    {
+      "id": "q001",
+      "type": "single_fact",
+      "question": "What HTTP status code and error message does the /health endpoint return while the model is still being loaded?",
+      "gold_groups": [
+        [
+          "d1674af16930ae46"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "d1674af16930ae46",
+          "source": "server-README.md",
+          "lines": [
+            534,
+            545
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "c7a23da10f4b75b8",
+          "source": "server-README.md",
+          "lines": [
+            2558,
+            2596
+          ],
+          "score": 0.032258,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "19c6df4f87a991ca",
+          "source": "server-README.md",
+          "lines": [
+            1306,
+            1310
+          ],
+          "score": 0.03101,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "f000d14630d676b0",
+          "source": "server-README.md",
+          "lines": [
+            2768,
+            2773
+          ],
+          "score": 0.030579,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "c9da5ceb62b8bf27",
+          "source": "server-README.md",
+          "lines": [
+            2457,
+            2501
+          ],
+          "score": 0.029199,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "bab8e130abe610f5",
+          "source": "server-README.md",
+          "lines": [
+            2657,
+            2688
+          ],
+          "score": 0.028778,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "120d658990d4d1b4",
+          "source": "server-README.md",
+          "lines": [
+            2829,
+            2870
+          ],
+          "score": 0.028694,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "c89f6a8e94320229",
+          "source": "server-README.md",
+          "lines": [
+            2588,
+            2632
+          ],
+          "score": 0.027032,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "b0601cfc41e7494c",
+          "source": "server-README.md",
+          "lines": [
+            2813,
+            2825
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "7554713e0e1120d2",
+          "source": "server-README.md",
+          "lines": [
+            2645,
+            2664
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 8.234,
+      "index_search_ms": 0.2623,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q002",
+      "type": "single_fact",
+      "question": "Which transport does llama-server support for MCP servers?",
+      "gold_groups": [
+        [
+          "43abe1b8b8ce6a54"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "43abe1b8b8ce6a54",
+          "source": "server-README.md",
+          "lines": [
+            402,
+            427
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "adebf06de54b69ed",
+          "source": "server-README.md",
+          "lines": [
+            432,
+            436
+          ],
+          "score": 0.031514,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "28bb047c74fe57ca",
+          "source": "server-README.md",
+          "lines": [
+            215,
+            217
+          ],
+          "score": 0.030366,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "c852c192895cace8",
+          "source": "server-README.md",
+          "lines": [
+            218,
+            223
+          ],
+          "score": 0.03031,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "3d1e39d5cbd9ce9d",
+          "source": "server-README.md",
+          "lines": [
+            209,
+            210
+          ],
+          "score": 0.030303,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "d2d413204e0510c3",
+          "source": "server-README.md",
+          "lines": [
+            394,
+            400
+          ],
+          "score": 0.030214,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "eac168b93383db67",
+          "source": "server-README.md",
+          "lines": [
+            2189,
+            2197
+          ],
+          "score": 0.028694,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "a2a1aed072f0dc4c",
+          "source": "server-README.md",
+          "lines": [
+            480,
+            489
+          ],
+          "score": 0.026786,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "e82b40b6eebd96da",
+          "source": "multimodal.md",
+          "lines": [
+            1,
+            21
+          ],
+          "score": 0.025992,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "d853948f21100416",
+          "source": "server-README.md",
+          "lines": [
+            424,
+            432
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 6.101,
+      "index_search_ms": 0.2689,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q003",
+      "type": "single_fact",
+      "question": "How many input files can a request to the /v1/systemone endpoint include?",
+      "gold_groups": [
+        [
+          "9ce1ef6401d5730a"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "9ce1ef6401d5730a",
+          "source": "server-README.md",
+          "lines": [
+            2004,
+            2016
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "7554713e0e1120d2",
+          "source": "server-README.md",
+          "lines": [
+            2645,
+            2664
+          ],
+          "score": 0.029644,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "e55786c8b9b9b6ec",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            97,
+            103
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "f35cfa99e10d2f71",
+          "source": "server-README.md",
+          "lines": [
+            1816,
+            1832
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "4e30a35261dfac45",
+          "source": "server-README.md",
+          "lines": [
+            375,
+            382
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "7ad7baa261c95215",
+          "source": "server-README.md",
+          "lines": [
+            2311,
+            2337
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "4b184283f8827595",
+          "source": "server-README.md",
+          "lines": [
+            804,
+            827
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "0ac66bd1de39be5e",
+          "source": "server-README.md",
+          "lines": [
+            2105,
+            2143
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "13f2fa889a78e116",
+          "source": "server-README.md",
+          "lines": [
+            370,
+            378
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "c3d29f402efe6cc7",
+          "source": "server-README.md",
+          "lines": [
+            1118,
+            1156
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 8.007,
+      "index_search_ms": 0.2519,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q004",
+      "type": "single_fact",
+      "question": "What scale are LoRA adapters loaded with by default when the server starts, and how can you start them at scale 0 instead?",
+      "gold_groups": [
+        [
+          "37acfa67331c06bd"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "37acfa67331c06bd",
+          "source": "server-README.md",
+          "lines": [
+            1393,
+            1418
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "cfd8572be086ec1a",
+          "source": "server-README.md",
+          "lines": [
+            1420,
+            1435
+          ],
+          "score": 0.032258,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "ed86ff5146570317",
+          "source": "server-README.md",
+          "lines": [
+            97,
+            102
+          ],
+          "score": 0.031025,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "7bfbd7706369224f",
+          "source": "server-README.md",
+          "lines": [
+            92,
+            97
+          ],
+          "score": 0.03101,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "2b47a53b043d359e",
+          "source": "server-README.md",
+          "lines": [
+            259,
+            264
+          ],
+          "score": 0.030536,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "6c761a55c9f6cd6b",
+          "source": "models.md",
+          "lines": [
+            23,
+            26
+          ],
+          "score": 0.029324,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "24103be710949ec4",
+          "source": "server-README.md",
+          "lines": [
+            2735,
+            2747
+          ],
+          "score": 0.029211,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "13f2fa889a78e116",
+          "source": "server-README.md",
+          "lines": [
+            370,
+            378
+          ],
+          "score": 0.029199,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "1a5c6a41df7e72ca",
+          "source": "server-README.md",
+          "lines": [
+            501,
+            510
+          ],
+          "score": 0.027425,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "b3ea1a14b71ad313",
+          "source": "server-README.md",
+          "lines": [
+            663,
+            669
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 8.092,
+      "index_search_ms": 0.2706,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q005",
+      "type": "single_fact",
+      "question": "What is the default DPI Llama Chat uses when it parses a PDF as images?",
+      "gold_groups": [
+        [
+          "a5817d796e70cb3d"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "a5817d796e70cb3d",
+          "source": "server-README.md",
+          "lines": [
+            2872,
+            2888
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "dc69c9b90fe0baae",
+          "source": "server-README.md",
+          "lines": [
+            190,
+            194
+          ],
+          "score": 0.028986,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "0e39b8061ab80e2b",
+          "source": "server-README.md",
+          "lines": [
+            255,
+            258
+          ],
+          "score": 0.028665,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "c852c192895cace8",
+          "source": "server-README.md",
+          "lines": [
+            218,
+            223
+          ],
+          "score": 0.027072,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "e82b40b6eebd96da",
+          "source": "multimodal.md",
+          "lines": [
+            1,
+            21
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "95a2c73cec0bd1ec",
+          "source": "server-README.md",
+          "lines": [
+            2050,
+            2059
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "105cb6423c2c1bf1",
+          "source": "android.md",
+          "lines": [
+            39,
+            53
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "adebf06de54b69ed",
+          "source": "server-README.md",
+          "lines": [
+            432,
+            436
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "9873ed86e97246b6",
+          "source": "autoparser.md",
+          "lines": [
+            302,
+            313
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "a7e4fc3e2e292cb0",
+          "source": "server-README.md",
+          "lines": [
+            1,
+            17
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 7.915,
+      "index_search_ms": 0.254,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q006",
+      "type": "single_fact",
+      "question": "What happens to the model and the KV cache when the server goes into sleep mode?",
+      "gold_groups": [
+        [
+          "b0601cfc41e7494c"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "b0601cfc41e7494c",
+          "source": "server-README.md",
+          "lines": [
+            2813,
+            2825
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "ec6308492163914a",
+          "source": "server-README.md",
+          "lines": [
+            2424,
+            2466
+          ],
+          "score": 0.030622,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "07d02fb82ed626f4",
+          "source": "multi-gpu.md",
+          "lines": [
+            80,
+            92
+          ],
+          "score": 0.02879,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "12484b9793f9d407",
+          "source": "server-README.md",
+          "lines": [
+            2690,
+            2708
+          ],
+          "score": 0.027973,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "6c7184bfbb4feca8",
+          "source": "server-README.md",
+          "lines": [
+            173,
+            176
+          ],
+          "score": 0.027799,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "13c7c29b45086418",
+          "source": "server-README.md",
+          "lines": [
+            2407,
+            2433
+          ],
+          "score": 0.026847,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "e9d5f1ed04e08828",
+          "source": "server-README.md",
+          "lines": [
+            161,
+            168
+          ],
+          "score": 0.02632,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "b9eed4cb9292d037",
+          "source": "moe-cache.md",
+          "lines": [
+            59,
+            67
+          ],
+          "score": 0.025479,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "a6bfe105b5824f7f",
+          "source": "server-README.md",
+          "lines": [
+            358,
+            369
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "50fd416543e6ff3d",
+          "source": "server-README.md",
+          "lines": [
+            329,
+            353
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 8.668,
+      "index_search_ms": 0.2549,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q007",
+      "type": "single_fact",
+      "question": "What is the minimum CCCL version required for CUB DeviceTopK in CUDA builds, and what happens if an older version is used?",
+      "gold_groups": [
+        [
+          "3cb8ecb94663ed1d"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "3cb8ecb94663ed1d",
+          "source": "build.md",
+          "lines": [
+            198,
+            215
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "48e2e2652cf8bf64",
+          "source": "build.md",
+          "lines": [
+            264,
+            285
+          ],
+          "score": 0.031054,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "aaf3654dbac7f45b",
+          "source": "build.md",
+          "lines": [
+            256,
+            262
+          ],
+          "score": 0.030769,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "ed1761a843fe87c4",
+          "source": "build.md",
+          "lines": [
+            217,
+            226
+          ],
+          "score": 0.029762,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "c3209c5ab5d44eae",
+          "source": "build.md",
+          "lines": [
+            374,
+            383
+          ],
+          "score": 0.029211,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "1ccbfd6ad8ade442",
+          "source": "build.md",
+          "lines": [
+            228,
+            240
+          ],
+          "score": 0.027526,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "46013ae27d7e8006",
+          "source": "multi-gpu.md",
+          "lines": [
+            45,
+            50
+          ],
+          "score": 0.027273,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "e1b82f42ca10003e",
+          "source": "build.md",
+          "lines": [
+            438,
+            439
+          ],
+          "score": 0.027047,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "c645461d445b00d6",
+          "source": "xcframework.md",
+          "lines": [
+            1,
+            31
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "c8b8077aff2f7354",
+          "source": "multi-gpu.md",
+          "lines": [
+            95,
+            103
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 7.574,
+      "index_search_ms": 0.25,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q008",
+      "type": "single_fact",
+      "question": "What is the minimum GCC version required to build llama.cpp on IBM z17 without getting an invalid -march=z17 switch error?",
+      "gold_groups": [
+        [
+          "89deef24f70a6b6f",
+          "c817bd644dbe999f"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "d910f1dd50767b66",
+          "source": "build-s390x.md",
+          "lines": [
+            227,
+            237
+          ],
+          "score": 0.032258,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "11e88352a3810ad3",
+          "source": "build-s390x.md",
+          "lines": [
+            155,
+            157
+          ],
+          "score": 0.030798,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "bcbf418817fb2949",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            4,
+            19
+          ],
+          "score": 0.030478,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "ad253f6327908208",
+          "source": "build.md",
+          "lines": [
+            709,
+            711
+          ],
+          "score": 0.028446,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "b7b31c7a95869d7c",
+          "source": "build-s390x.md",
+          "lines": [
+            151,
+            153
+          ],
+          "score": 0.027242,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "d3a02b2cf213eea6",
+          "source": "build.md",
+          "lines": [
+            517,
+            530
+          ],
+          "score": 0.027047,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "c817bd644dbe999f",
+          "source": "build-s390x.md",
+          "lines": [
+            185,
+            199
+          ],
+          "score": 0.016393,
+          "is_gold": true
+        },
+        {
+          "rank": 8,
+          "chunk_id": "c645461d445b00d6",
+          "source": "xcframework.md",
+          "lines": [
+            1,
+            31
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "a91d9a52c14b8209",
+          "source": "llguidance.md",
+          "lines": [
+            7,
+            18
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "b8844aaeff1a6482",
+          "source": "build-s390x.md",
+          "lines": [
+            217,
+            225
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032258,
+      "search_ms": 8.065,
+      "index_search_ms": 0.253,
+      "hit@1": 0.0,
+      "recall@1": 0.0,
+      "hit@3": 0.0,
+      "recall@3": 0.0,
+      "hit@5": 0.0,
+      "recall@5": 0.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.14285714285714285,
+      "first_gold_rank": 7,
+      "ndcg@10": 0.3333333333333333
+    },
+    {
+      "id": "q009",
+      "type": "single_fact",
+      "question": "Which SpacemiT RISC-V cores enable IME1 and IME2 acceleration, and which ones enable neither?",
+      "gold_groups": [
+        [
+          "4b5aae3e305c533e"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "4b5aae3e305c533e",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            61,
+            75
+          ],
+          "score": 0.032522,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "bcbf418817fb2949",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            4,
+            19
+          ],
+          "score": 0.031545,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "ebb7aa87348d36f1",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            53,
+            61
+          ],
+          "score": 0.031514,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "4695f2230b0c26ec",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            36,
+            51
+          ],
+          "score": 0.031498,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "dd8a0ca6b657b93e",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            100,
+            111
+          ],
+          "score": 0.030118,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "b7b31c7a95869d7c",
+          "source": "build-s390x.md",
+          "lines": [
+            151,
+            153
+          ],
+          "score": 0.029083,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "c81f58e27edeb0c0",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            1,
+            2
+          ],
+          "score": 0.029031,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "07fde8d1df4318f3",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            72,
+            82
+          ],
+          "score": 0.028595,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "842e2fa3c6e7db61",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            119,
+            126
+          ],
+          "score": 0.028219,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "86386c6947333ea9",
+          "source": "build-s390x.md",
+          "lines": [
+            181,
+            183
+          ],
+          "score": 0.027072,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032522,
+      "search_ms": 7.878,
+      "index_search_ms": 0.2485,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q010",
+      "type": "single_fact",
+      "question": "Why does the number of translation units (TUs) increase when building with precompiled headers (PCH) during build profiling?",
+      "gold_groups": [
+        [
+          "7d0e9113781e64a8"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "7d0e9113781e64a8",
+          "source": "build-profiling.md",
+          "lines": [
+            65,
+            77
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "50bda747febd4244",
+          "source": "build-profiling.md",
+          "lines": [
+            91,
+            100
+          ],
+          "score": 0.032002,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "88bcddf188527b5b",
+          "source": "build-profiling.md",
+          "lines": [
+            114,
+            122
+          ],
+          "score": 0.032002,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "2f8a261c5bd82f66",
+          "source": "build-profiling.md",
+          "lines": [
+            54,
+            66
+          ],
+          "score": 0.03101,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "e5814290cd1da3fd",
+          "source": "build-profiling.md",
+          "lines": [
+            102,
+            115
+          ],
+          "score": 0.030777,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "a0a816a189f87bff",
+          "source": "build-profiling.md",
+          "lines": [
+            1,
+            3
+          ],
+          "score": 0.028309,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "e5fae841a66c3150",
+          "source": "build-profiling.md",
+          "lines": [
+            5,
+            32
+          ],
+          "score": 0.027418,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "8b8ceb6f33b43a79",
+          "source": "build.md",
+          "lines": [
+            806,
+            836
+          ],
+          "score": 0.027206,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "39448a4f02cba9bd",
+          "source": "build.md",
+          "lines": [
+            891,
+            894
+          ],
+          "score": 0.026334,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "a1353f8fd616b1a0",
+          "source": "build-profiling.md",
+          "lines": [
+            35,
+            52
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 7.815,
+      "index_search_ms": 0.2547,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q011",
+      "type": "single_fact",
+      "question": "Which repository manages the conda-forge distribution of llama.cpp?",
+      "gold_groups": [
+        [
+          "892db224eb9ef936"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "a71b1282eb1b1070",
+          "source": "install.md",
+          "lines": [
+            1,
+            9
+          ],
+          "score": 0.032522,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "892db224eb9ef936",
+          "source": "install.md",
+          "lines": [
+            11,
+            36
+          ],
+          "score": 0.032522,
+          "is_gold": true
+        },
+        {
+          "rank": 3,
+          "chunk_id": "a8c313a2cdc6b969",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            26,
+            55
+          ],
+          "score": 0.030798,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "57138c83171b9ee7",
+          "source": "install.md",
+          "lines": [
+            46,
+            52
+          ],
+          "score": 0.029644,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "2d573ba121270968",
+          "source": "docker.md",
+          "lines": [
+            97,
+            98
+          ],
+          "score": 0.027364,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "d90bce9b4a45276e",
+          "source": "docker.md",
+          "lines": [
+            160,
+            161
+          ],
+          "score": 0.026199,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "a91d9a52c14b8209",
+          "source": "llguidance.md",
+          "lines": [
+            7,
+            18
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "596ae637f02ddf8a",
+          "source": "build-s390x.md",
+          "lines": [
+            177,
+            179
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "c72fe4a43735ac75",
+          "source": "release.md",
+          "lines": [
+            1,
+            3
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "159a5f41519440ac",
+          "source": "build-s390x.md",
+          "lines": [
+            4,
+            15
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032522,
+      "search_ms": 7.904,
+      "index_search_ms": 0.2515,
+      "hit@1": 0.0,
+      "recall@1": 0.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.5,
+      "first_gold_rank": 2,
+      "ndcg@10": 0.6309297535714575
+    },
+    {
+      "id": "q012",
+      "type": "single_fact",
+      "question": "What is the default base image used when building the MUSA Docker images locally?",
+      "gold_groups": [
+        [
+          "2ca92919a233172f"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "2ca92919a233172f",
+          "source": "docker.md",
+          "lines": [
+            114,
+            132
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "e0433b074c6ae716",
+          "source": "docker.md",
+          "lines": [
+            134,
+            140
+          ],
+          "score": 0.032258,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "f10d7b79ce625636",
+          "source": "docker.md",
+          "lines": [
+            79,
+            97
+          ],
+          "score": 0.031746,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "76ca48421e6959e1",
+          "source": "docker.md",
+          "lines": [
+            146,
+            160
+          ],
+          "score": 0.030777,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "856c36116b560e49",
+          "source": "docker.md",
+          "lines": [
+            110,
+            112
+          ],
+          "score": 0.029324,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "5a93510fa0809894",
+          "source": "docker.md",
+          "lines": [
+            58,
+            73
+          ],
+          "score": 0.029211,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "dfa2c6207b6ab393",
+          "source": "build.md",
+          "lines": [
+            532,
+            542
+          ],
+          "score": 0.028577,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "0a93e209e5ee9169",
+          "source": "docker.md",
+          "lines": [
+            7,
+            16
+          ],
+          "score": 0.028405,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "8c2ef7536dd5281f",
+          "source": "docker.md",
+          "lines": [
+            39,
+            41
+          ],
+          "score": 0.028372,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "43bfe8ace3800504",
+          "source": "docker.md",
+          "lines": [
+            100,
+            108
+          ],
+          "score": 0.02837,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 8.474,
+      "index_search_ms": 0.2487,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q013",
+      "type": "single_fact",
+      "question": "Which intermediate build version of llama.cpp is used in the Swift Package Manager XCFramework example?",
+      "gold_groups": [
+        [
+          "c645461d445b00d6"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "c645461d445b00d6",
+          "source": "xcframework.md",
+          "lines": [
+            1,
+            31
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "159a5f41519440ac",
+          "source": "build-s390x.md",
+          "lines": [
+            4,
+            15
+          ],
+          "score": 0.030018,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "33c789eb43fcba3a",
+          "source": "build.md",
+          "lines": [
+            1,
+            30
+          ],
+          "score": 0.02901,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "43bae0a578ae3e56",
+          "source": "install.md",
+          "lines": [
+            38,
+            44
+          ],
+          "score": 0.028694,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "a71b1282eb1b1070",
+          "source": "install.md",
+          "lines": [
+            1,
+            9
+          ],
+          "score": 0.028485,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "a43fddc3e6f77026",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            76,
+            87
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "a91d9a52c14b8209",
+          "source": "llguidance.md",
+          "lines": [
+            7,
+            18
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "c8b8077aff2f7354",
+          "source": "multi-gpu.md",
+          "lines": [
+            95,
+            103
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "c72fe4a43735ac75",
+          "source": "release.md",
+          "lines": [
+            1,
+            3
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "bcbf418817fb2949",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            4,
+            19
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 7.668,
+      "index_search_ms": 0.2538,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q014",
+      "type": "single_fact",
+      "question": "What is the default number of tokens drafted per step for speculative decoding in llama-server?",
+      "gold_groups": [
+        [
+          "d20a00910fa3c816"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "e8a4692d6c92193c",
+          "source": "server-README.md",
+          "lines": [
+            289,
+            293
+          ],
+          "score": 0.032266,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "d20a00910fa3c816",
+          "source": "speculative.md",
+          "lines": [
+            298,
+            317
+          ],
+          "score": 0.031514,
+          "is_gold": true
+        },
+        {
+          "rank": 3,
+          "chunk_id": "4dce9464c2609acc",
+          "source": "server-README.md",
+          "lines": [
+            279,
+            283
+          ],
+          "score": 0.031498,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "babf89a6a3d6088d",
+          "source": "speculative.md",
+          "lines": [
+            1,
+            5
+          ],
+          "score": 0.030415,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "40fe924f66cd3b24",
+          "source": "server-README.md",
+          "lines": [
+            1324,
+            1331
+          ],
+          "score": 0.030077,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "dd114e8a43e74039",
+          "source": "speculative.md",
+          "lines": [
+            7,
+            9
+          ],
+          "score": 0.029211,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "1ecc1116802063a5",
+          "source": "speculative.md",
+          "lines": [
+            278,
+            285
+          ],
+          "score": 0.028577,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "c8d7021baf5cc21d",
+          "source": "speculative.md",
+          "lines": [
+            315,
+            328
+          ],
+          "score": 0.028191,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "a3a7861616a84a78",
+          "source": "speculative.md",
+          "lines": [
+            287,
+            296
+          ],
+          "score": 0.027652,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "63d78c438b323922",
+          "source": "server-README.md",
+          "lines": [
+            275,
+            279
+          ],
+          "score": 0.027364,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032266,
+      "search_ms": 7.546,
+      "index_search_ms": 0.2523,
+      "hit@1": 0.0,
+      "recall@1": 0.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.5,
+      "first_gold_rank": 2,
+      "ndcg@10": 0.6309297535714575
+    },
+    {
+      "id": "q015",
+      "type": "single_fact",
+      "question": "Besides enabling the CMake option, what toolchain must be installed to build llama.cpp with LLGuidance support?",
+      "gold_groups": [
+        [
+          "a91d9a52c14b8209"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "a91d9a52c14b8209",
+          "source": "llguidance.md",
+          "lines": [
+            7,
+            18
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "5e80ff93d3c4680f",
+          "source": "build.md",
+          "lines": [
+            829,
+            843
+          ],
+          "score": 0.031258,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "bcbf418817fb2949",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            4,
+            19
+          ],
+          "score": 0.031054,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "7a9f20f7e9224bc3",
+          "source": "build.md",
+          "lines": [
+            866,
+            877
+          ],
+          "score": 0.028382,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "088b2d605f27a489",
+          "source": "android.md",
+          "lines": [
+            55,
+            72
+          ],
+          "score": 0.028259,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "e4a18a52b368513f",
+          "source": "build.md",
+          "lines": [
+            849,
+            858
+          ],
+          "score": 0.027799,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "6ee580a988e2a2ac",
+          "source": "build.md",
+          "lines": [
+            673,
+            680
+          ],
+          "score": 0.027242,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "aaf3654dbac7f45b",
+          "source": "build.md",
+          "lines": [
+            256,
+            262
+          ],
+          "score": 0.026519,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "2ff59fd52b8036a8",
+          "source": "android.md",
+          "lines": [
+            82,
+            105
+          ],
+          "score": 0.026334,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "a8c313a2cdc6b969",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            26,
+            55
+          ],
+          "score": 0.026199,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 8.027,
+      "index_search_ms": 0.2512,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q016",
+      "type": "single_fact",
+      "question": "What is the default value of --moe-cache-mib, and what does that default mean?",
+      "gold_groups": [
+        [
+          "55004dc78889a795",
+          "8b01d0522ec9ce0f"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "8b01d0522ec9ce0f",
+          "source": "moe-cache.md",
+          "lines": [
+            7,
+            11
+          ],
+          "score": 0.032522,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "2941534ac1155e93",
+          "source": "server-README.md",
+          "lines": [
+            81,
+            84
+          ],
+          "score": 0.032266,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "54afd0ce9056aea0",
+          "source": "moe-cache.md",
+          "lines": [
+            69,
+            76
+          ],
+          "score": 0.031054,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "2b18fcbe7fbbdfcb",
+          "source": "moe-cache.md",
+          "lines": [
+            17,
+            29
+          ],
+          "score": 0.030777,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "55004dc78889a795",
+          "source": "moe-cache.md",
+          "lines": [
+            1,
+            9
+          ],
+          "score": 0.030579,
+          "is_gold": true
+        },
+        {
+          "rank": 6,
+          "chunk_id": "3687f2349a9493bf",
+          "source": "server-README.md",
+          "lines": [
+            169,
+            172
+          ],
+          "score": 0.029857,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "e7e0bbeb3ceaa0b7",
+          "source": "moe-cache.md",
+          "lines": [
+            50,
+            61
+          ],
+          "score": 0.02971,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "5256dd81a81f047c",
+          "source": "moe-cache.md",
+          "lines": [
+            31,
+            34
+          ],
+          "score": 0.029418,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "857ec48e660a50aa",
+          "source": "moe-cache.md",
+          "lines": [
+            36,
+            46
+          ],
+          "score": 0.029274,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "2fa35e95bec9a11f",
+          "source": "moe-cache.md",
+          "lines": [
+            48,
+            50
+          ],
+          "score": 0.027212,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032522,
+      "search_ms": 7.897,
+      "index_search_ms": 0.2494,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q017",
+      "type": "single_fact",
+      "question": "With two GPUs and a tensor split of 3,1, what share of the model does each GPU get?",
+      "gold_groups": [
+        [
+          "83f3e979599d4e71"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "83f3e979599d4e71",
+          "source": "multi-gpu.md",
+          "lines": [
+            33,
+            40
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "5f990674c400a8c9",
+          "source": "multi-gpu.md",
+          "lines": [
+            18,
+            26
+          ],
+          "score": 0.032258,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "ee63316c23956879",
+          "source": "multi-gpu.md",
+          "lines": [
+            9,
+            16
+          ],
+          "score": 0.031498,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "f14fdb6cbf8489b8",
+          "source": "server-README.md",
+          "lines": [
+            88,
+            91
+          ],
+          "score": 0.031258,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "74aefd35d47cb312",
+          "source": "server-README.md",
+          "lines": [
+            85,
+            87
+          ],
+          "score": 0.030331,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "d5882c973bc60651",
+          "source": "multi-gpu.md",
+          "lines": [
+            63,
+            69
+          ],
+          "score": 0.03031,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "c37616a3a517a2eb",
+          "source": "multi-gpu.md",
+          "lines": [
+            26,
+            31
+          ],
+          "score": 0.030303,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "2c1a727125db80ff",
+          "source": "multi-gpu.md",
+          "lines": [
+            104,
+            114
+          ],
+          "score": 0.028814,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "2941534ac1155e93",
+          "source": "server-README.md",
+          "lines": [
+            81,
+            84
+          ],
+          "score": 0.02879,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "fa6dab92a6b91e72",
+          "source": "build.md",
+          "lines": [
+            441,
+            443
+          ],
+          "score": 0.027242,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 7.818,
+      "index_search_ms": 0.2546,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q018",
+      "type": "single_fact",
+      "question": "On Linux, where is the system-wide llama.cpp config.ini file located?",
+      "gold_groups": [
+        [
+          "6dea3ce5812f4a97"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "6dea3ce5812f4a97",
+          "source": "preset.md",
+          "lines": [
+            97,
+            105
+          ],
+          "score": 0.032522,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "adeb1b881528fd70",
+          "source": "preset.md",
+          "lines": [
+            105,
+            112
+          ],
+          "score": 0.032002,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "c3081c88f7053b6b",
+          "source": "preset.md",
+          "lines": [
+            3,
+            5
+          ],
+          "score": 0.031778,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "5adb8628a4ace2e4",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            20,
+            24
+          ],
+          "score": 0.029206,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "a71b1282eb1b1070",
+          "source": "install.md",
+          "lines": [
+            1,
+            9
+          ],
+          "score": 0.028783,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "9ece4fa271831d29",
+          "source": "server-README.md",
+          "lines": [
+            2252,
+            2283
+          ],
+          "score": 0.026847,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "2ff59fd52b8036a8",
+          "source": "android.md",
+          "lines": [
+            82,
+            105
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "d90bce9b4a45276e",
+          "source": "docker.md",
+          "lines": [
+            160,
+            161
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "471d7adf046aadfd",
+          "source": "docker.md",
+          "lines": [
+            30,
+            35
+          ],
+          "score": 0.015152,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "2d573ba121270968",
+          "source": "docker.md",
+          "lines": [
+            97,
+            98
+          ],
+          "score": 0.015152,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032522,
+      "search_ms": 7.396,
+      "index_search_ms": 0.251,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q019",
+      "type": "single_fact",
+      "question": "In the auto-parser, what does the TOOLS_ONLY reasoning mode mean?",
+      "gold_groups": [
+        [
+          "0e825bc370f6111e",
+          "0f537781a8fe838b"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "6866a3e86692bbfa",
+          "source": "autoparser.md",
+          "lines": [
+            365,
+            371
+          ],
+          "score": 0.032787,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "729a2edaed39372a",
+          "source": "autoparser.md",
+          "lines": [
+            1,
+            3
+          ],
+          "score": 0.031746,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "0e825bc370f6111e",
+          "source": "autoparser.md",
+          "lines": [
+            43,
+            51
+          ],
+          "score": 0.030769,
+          "is_gold": true
+        },
+        {
+          "rank": 4,
+          "chunk_id": "0f537781a8fe838b",
+          "source": "autoparser.md",
+          "lines": [
+            50,
+            53
+          ],
+          "score": 0.030622,
+          "is_gold": true
+        },
+        {
+          "rank": 5,
+          "chunk_id": "e111d7035c798dac",
+          "source": "autoparser.md",
+          "lines": [
+            242,
+            244
+          ],
+          "score": 0.030118,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "49685570576da6cc",
+          "source": "autoparser.md",
+          "lines": [
+            27,
+            29
+          ],
+          "score": 0.029857,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "fecc9ec6dfc80e9a",
+          "source": "autoparser.md",
+          "lines": [
+            371,
+            373
+          ],
+          "score": 0.029211,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "fae2185fe287613d",
+          "source": "autoparser.md",
+          "lines": [
+            61,
+            67
+          ],
+          "score": 0.028958,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "efd77790d02d511e",
+          "source": "autoparser.md",
+          "lines": [
+            5,
+            17
+          ],
+          "score": 0.028665,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "f8773d749e9e3e98",
+          "source": "autoparser.md",
+          "lines": [
+            35,
+            39
+          ],
+          "score": 0.028624,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 8.296,
+      "index_search_ms": 0.2482,
+      "hit@1": 0.0,
+      "recall@1": 0.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.3333333333333333,
+      "first_gold_rank": 3,
+      "ndcg@10": 0.5
+    },
+    {
+      "id": "q020",
+      "type": "single_fact",
+      "question": "How do you enable parallel tool calling in llama-server's function calling support?",
+      "gold_groups": [
+        [
+          "742881751e9357df",
+          "8dd05336e07daba6"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "742881751e9357df",
+          "source": "function-calling.md",
+          "lines": [
+            6,
+            27
+          ],
+          "score": 0.032522,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "94901b4d67e63bf3",
+          "source": "function-calling.md",
+          "lines": [
+            1,
+            4
+          ],
+          "score": 0.032018,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "d2d413204e0510c3",
+          "source": "server-README.md",
+          "lines": [
+            394,
+            400
+          ],
+          "score": 0.031281,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "8dd05336e07daba6",
+          "source": "function-calling.md",
+          "lines": [
+            23,
+            39
+          ],
+          "score": 0.03101,
+          "is_gold": true
+        },
+        {
+          "rank": 5,
+          "chunk_id": "70ea0de696b8464d",
+          "source": "function-calling.md",
+          "lines": [
+            283,
+            297
+          ],
+          "score": 0.029631,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "69d07d9ae2121d96",
+          "source": "multi-gpu.md",
+          "lines": [
+            54,
+            61
+          ],
+          "score": 0.027972,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "7ec1eb96c42c2a90",
+          "source": "server-README.md",
+          "lines": [
+            13,
+            22
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "6b381759917e9bf8",
+          "source": "server-README.md",
+          "lines": [
+            183,
+            186
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "2e0b5a63f911eadf",
+          "source": "server-README.md",
+          "lines": [
+            1588,
+            1621
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "b23230b300619248",
+          "source": "function-calling.md",
+          "lines": [
+            330,
+            351
+          ],
+          "score": 0.014925,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032522,
+      "search_ms": 7.624,
+      "index_search_ms": 0.2675,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q021",
+      "type": "single_fact",
+      "question": "In `llama-embedding`, what does setting `--embd-output-format` to `'json+'` add compared to `'json'`?",
+      "gold_groups": [
+        [
+          "e0077ee2f29d3f41"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "e0077ee2f29d3f41",
+          "source": "embedding-README.md",
+          "lines": [
+            33,
+            41
+          ],
+          "score": 0.032266,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "05d4c505ee9ec998",
+          "source": "embedding-README.md",
+          "lines": [
+            57,
+            61
+          ],
+          "score": 0.032258,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "bb1331abbea71afc",
+          "source": "embedding-README.md",
+          "lines": [
+            51,
+            55
+          ],
+          "score": 0.031778,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "9e787178fc1bc055",
+          "source": "server-README.md",
+          "lines": [
+            1472,
+            1498
+          ],
+          "score": 0.031025,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "cf11f9bc75dc9000",
+          "source": "embedding-README.md",
+          "lines": [
+            9,
+            13
+          ],
+          "score": 0.029514,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "a3314c34e9fe57f5",
+          "source": "embedding-README.md",
+          "lines": [
+            15,
+            21
+          ],
+          "score": 0.029412,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "0da56329c00bb0c5",
+          "source": "server-README.md",
+          "lines": [
+            1846,
+            1876
+          ],
+          "score": 0.027313,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "731738339d841019",
+          "source": "embedding-README.md",
+          "lines": [
+            1,
+            3
+          ],
+          "score": 0.026316,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "c3d29f402efe6cc7",
+          "source": "server-README.md",
+          "lines": [
+            1118,
+            1156
+          ],
+          "score": 0.025833,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "1e0efd8de4e9c326",
+          "source": "server-README.md",
+          "lines": [
+            198,
+            202
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032266,
+      "search_ms": 7.752,
+      "index_search_ms": 0.2567,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q022",
+      "type": "single_fact",
+      "question": "What is the default separator used by `--chunk-separator` in the `llama-retrieval` example?",
+      "gold_groups": [
+        [
+          "bc4551cee3394c78"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "5f66daf4d13a9349",
+          "source": "embedding-README.md",
+          "lines": [
+            43,
+            48
+          ],
+          "score": 0.032522,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "bc4551cee3394c78",
+          "source": "retrieval-README.md",
+          "lines": [
+            8,
+            39
+          ],
+          "score": 0.032266,
+          "is_gold": true
+        },
+        {
+          "rank": 3,
+          "chunk_id": "de7d2b90cb4f387e",
+          "source": "server-README.md",
+          "lines": [
+            137,
+            144
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "5496db8fc231976a",
+          "source": "retrieval-README.md",
+          "lines": [
+            1,
+            6
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "a3314c34e9fe57f5",
+          "source": "embedding-README.md",
+          "lines": [
+            15,
+            21
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "40f17f6cea86fc61",
+          "source": "server-README.md",
+          "lines": [
+            979,
+            1009
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "adeb1b881528fd70",
+          "source": "preset.md",
+          "lines": [
+            105,
+            112
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "aeb3b3cdcd73dddd",
+          "source": "server-README.md",
+          "lines": [
+            30,
+            42
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "5d9df87984b412fe",
+          "source": "server-README.md",
+          "lines": [
+            232,
+            237
+          ],
+          "score": 0.015152,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "2c891b2e21bbd0c9",
+          "source": "server-README.md",
+          "lines": [
+            589,
+            603
+          ],
+          "score": 0.015152,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032522,
+      "search_ms": 8.165,
+      "index_search_ms": 0.2525,
+      "hit@1": 0.0,
+      "recall@1": 0.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.5,
+      "first_gold_rank": 2,
+      "ndcg@10": 0.6309297535714575
+    },
+    {
+      "id": "q023",
+      "type": "single_fact",
+      "question": "Which environment variable lets you download models via the `-hf` CLI option from a site other than Hugging Face?",
+      "gold_groups": [
+        [
+          "08bb318c9f10c3d2"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "08bb318c9f10c3d2",
+          "source": "models.md",
+          "lines": [
+            1,
+            16
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "2377d608f6163075",
+          "source": "server-README.md",
+          "lines": [
+            106,
+            111
+          ],
+          "score": 0.032258,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "072d06c2a22f571f",
+          "source": "server-README.md",
+          "lines": [
+            2199,
+            2231
+          ],
+          "score": 0.031498,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "3f180c9a94541bfd",
+          "source": "models.md",
+          "lines": [
+            14,
+            23
+          ],
+          "score": 0.029877,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "e9277bc8056bf280",
+          "source": "server-README.md",
+          "lines": [
+            103,
+            105
+          ],
+          "score": 0.029762,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "6a2e0beb3ad555a5",
+          "source": "preset.md",
+          "lines": [
+            11,
+            51
+          ],
+          "score": 0.028372,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "63d2eeed9cf3a112",
+          "source": "multimodal.md",
+          "lines": [
+            44,
+            62
+          ],
+          "score": 0.027652,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "37d349501ad915b5",
+          "source": "preset.md",
+          "lines": [
+            87,
+            95
+          ],
+          "score": 0.027425,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "2c1a727125db80ff",
+          "source": "multi-gpu.md",
+          "lines": [
+            104,
+            114
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "cfc60a221473d1b8",
+          "source": "docker.md",
+          "lines": [
+            43,
+            62
+          ],
+          "score": 0.015152,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 7.91,
+      "index_search_ms": 0.2544,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q024",
+      "type": "single_fact",
+      "question": "In `llama.cpp` TTS normalization templates, what does `tts_dict(name, key)` return when the key is missing, and what happens if the dictionary name is unknown?",
+      "gold_groups": [
+        [
+          "250bb4c70e8b45ac"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "250bb4c70e8b45ac",
+          "source": "tts-norm-patterns.md",
+          "lines": [
+            76,
+            88
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "a8ba59cd547df23e",
+          "source": "tts-norm-patterns.md",
+          "lines": [
+            1,
+            14
+          ],
+          "score": 0.032258,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "a8ced5c6dd46deb3",
+          "source": "tts-norm-patterns.md",
+          "lines": [
+            84,
+            90
+          ],
+          "score": 0.031746,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "c0ae5e2366257731",
+          "source": "tts-norm-patterns.md",
+          "lines": [
+            12,
+            17
+          ],
+          "score": 0.030769,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "35c02ec509629301",
+          "source": "tts-norm-patterns.md",
+          "lines": [
+            43,
+            62
+          ],
+          "score": 0.03055,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "154a279eb051f75a",
+          "source": "server-README.md",
+          "lines": [
+            919,
+            931
+          ],
+          "score": 0.029857,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "b23230b300619248",
+          "source": "function-calling.md",
+          "lines": [
+            330,
+            351
+          ],
+          "score": 0.026993,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "3038de07fd427350",
+          "source": "function-calling.md",
+          "lines": [
+            297,
+            310
+          ],
+          "score": 0.026743,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "1398a5047e129aac",
+          "source": "tts-norm-patterns.md",
+          "lines": [
+            92,
+            101
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "91926ae90c46176b",
+          "source": "tts-norm-patterns.md",
+          "lines": [
+            64,
+            74
+          ],
+          "score": 0.015152,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 7.885,
+      "index_search_ms": 0.2555,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q025",
+      "type": "paraphrase",
+      "question": "On a Mac, where does the background daemon's local IPC endpoint file live by default?",
+      "gold_groups": [
+        [
+          "3a7b72591c7359e4"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "1a5c6a41df7e72ca",
+          "source": "server-README.md",
+          "lines": [
+            501,
+            510
+          ],
+          "score": 0.032522,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "2789abd9f82825c4",
+          "source": "server-README.md",
+          "lines": [
+            2710,
+            2720
+          ],
+          "score": 0.029324,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "6dfd1a9adc201b4a",
+          "source": "build-profiling.md",
+          "lines": [
+            79,
+            92
+          ],
+          "score": 0.029031,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "3d1e39d5cbd9ce9d",
+          "source": "server-README.md",
+          "lines": [
+            209,
+            210
+          ],
+          "score": 0.02885,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "3a7b72591c7359e4",
+          "source": "server-README.md",
+          "lines": [
+            2756,
+            2766
+          ],
+          "score": 0.016393,
+          "is_gold": true
+        },
+        {
+          "rank": 6,
+          "chunk_id": "fc68487967b6dc95",
+          "source": "server-README.md",
+          "lines": [
+            1683,
+            1689
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "b3a0e4a38d539746",
+          "source": "server-README.md",
+          "lines": [
+            458,
+            461
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "28bb047c74fe57ca",
+          "source": "server-README.md",
+          "lines": [
+            215,
+            217
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "ebb7aa87348d36f1",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            53,
+            61
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "ed376c752e50bd4f",
+          "source": "build.md",
+          "lines": [
+            106,
+            108
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032522,
+      "search_ms": 7.824,
+      "index_search_ms": 0.2522,
+      "hit@1": 0.0,
+      "recall@1": 0.0,
+      "hit@3": 0.0,
+      "recall@3": 0.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.2,
+      "first_gold_rank": 5,
+      "ndcg@10": 0.38685280723454163
+    },
+    {
+      "id": "q026",
+      "type": "paraphrase",
+      "question": "If saved conversation prefixes are kept in a folder so they survive restarts, what privacy risk does that create?",
+      "gold_groups": [
+        [
+          "13f2fa889a78e116",
+          "4e30a35261dfac45"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "a6bfe105b5824f7f",
+          "source": "server-README.md",
+          "lines": [
+            358,
+            369
+          ],
+          "score": 0.029877,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "13f2fa889a78e116",
+          "source": "server-README.md",
+          "lines": [
+            370,
+            378
+          ],
+          "score": 0.029387,
+          "is_gold": true
+        },
+        {
+          "rank": 3,
+          "chunk_id": "6b5a46f1170f0a7f",
+          "source": "server-README.md",
+          "lines": [
+            1342,
+            1360
+          ],
+          "score": 0.02879,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "cb1732c832352d17",
+          "source": "server-README.md",
+          "lines": [
+            1698,
+            1710
+          ],
+          "score": 0.028043,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "88f71ddba7c3ecf7",
+          "source": "function-calling.md",
+          "lines": [
+            417,
+            428
+          ],
+          "score": 0.016393,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "fc68487967b6dc95",
+          "source": "server-README.md",
+          "lines": [
+            1683,
+            1689
+          ],
+          "score": 0.016393,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "9a711f9a86846a4a",
+          "source": "docker.md",
+          "lines": [
+            3,
+            5
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "4e30a35261dfac45",
+          "source": "server-README.md",
+          "lines": [
+            375,
+            382
+          ],
+          "score": 0.016129,
+          "is_gold": true
+        },
+        {
+          "rank": 9,
+          "chunk_id": "ecc2a9764dd33e0d",
+          "source": "server-README.md",
+          "lines": [
+            1745,
+            1749
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "c890299425c06965",
+          "source": "autoparser.md",
+          "lines": [
+            528,
+            533
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.029877,
+      "search_ms": 8.139,
+      "index_search_ms": 0.2526,
+      "hit@1": 0.0,
+      "recall@1": 0.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.5,
+      "first_gold_rank": 2,
+      "ndcg@10": 0.6309297535714575
+    },
+    {
+      "id": "q027",
+      "type": "paraphrase",
+      "question": "If the same setting for a model is given both on the launch command and in the per-model section of the INI config file, which one wins?",
+      "gold_groups": [
+        [
+          "4ffd3df7add5d43a",
+          "87905d91a751f40e"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "9ece4fa271831d29",
+          "source": "server-README.md",
+          "lines": [
+            2252,
+            2283
+          ],
+          "score": 0.032522,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "adeb1b881528fd70",
+          "source": "preset.md",
+          "lines": [
+            105,
+            112
+          ],
+          "score": 0.031746,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "6dea3ce5812f4a97",
+          "source": "preset.md",
+          "lines": [
+            97,
+            105
+          ],
+          "score": 0.030415,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "87905d91a751f40e",
+          "source": "server-README.md",
+          "lines": [
+            2302,
+            2309
+          ],
+          "score": 0.02971,
+          "is_gold": true
+        },
+        {
+          "rank": 5,
+          "chunk_id": "88fa9a7011b300c8",
+          "source": "server-README.md",
+          "lines": [
+            2227,
+            2250
+          ],
+          "score": 0.028485,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "3c0b554b1dd935ea",
+          "source": "preset.md",
+          "lines": [
+            7,
+            9
+          ],
+          "score": 0.016393,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "894d908a663e1062",
+          "source": "build.md",
+          "lines": [
+            307,
+            311
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "6c3bd98bbf2ba8b7",
+          "source": "preset.md",
+          "lines": [
+            60,
+            93
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "bf05c6a38869cec2",
+          "source": "server-README.md",
+          "lines": [
+            305,
+            311
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "c3081c88f7053b6b",
+          "source": "preset.md",
+          "lines": [
+            3,
+            5
+          ],
+          "score": 0.015152,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032522,
+      "search_ms": 7.951,
+      "index_search_ms": 0.2542,
+      "hit@1": 0.0,
+      "recall@1": 0.0,
+      "hit@3": 0.0,
+      "recall@3": 0.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.25,
+      "first_gold_rank": 4,
+      "ndcg@10": 0.43067655807339306
+    },
+    {
+      "id": "q028",
+      "type": "paraphrase",
+      "question": "On mainframe systems, how does enabling multiple hardware threads per physical core affect inference speed, and how should it be configured at OS startup?",
+      "gold_groups": [
+        [
+          "596ae637f02ddf8a"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "a6cf3cf43e553393",
+          "source": "multi-gpu.md",
+          "lines": [
+            123,
+            125
+          ],
+          "score": 0.031514,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "ebb7aa87348d36f1",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            53,
+            61
+          ],
+          "score": 0.029206,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "ee63316c23956879",
+          "source": "multi-gpu.md",
+          "lines": [
+            9,
+            16
+          ],
+          "score": 0.027588,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "29d7a5cb5e71c810",
+          "source": "build.md",
+          "lines": [
+            342,
+            344
+          ],
+          "score": 0.026786,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "2941534ac1155e93",
+          "source": "server-README.md",
+          "lines": [
+            81,
+            84
+          ],
+          "score": 0.026786,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "596ae637f02ddf8a",
+          "source": "build-s390x.md",
+          "lines": [
+            177,
+            179
+          ],
+          "score": 0.016393,
+          "is_gold": true
+        },
+        {
+          "rank": 7,
+          "chunk_id": "2eb13d34e3f8799f",
+          "source": "server-README.md",
+          "lines": [
+            649,
+            657
+          ],
+          "score": 0.016393,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "e7e0bbeb3ceaa0b7",
+          "source": "moe-cache.md",
+          "lines": [
+            50,
+            61
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "11e88352a3810ad3",
+          "source": "build-s390x.md",
+          "lines": [
+            155,
+            157
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "b7b31c7a95869d7c",
+          "source": "build-s390x.md",
+          "lines": [
+            151,
+            153
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.031514,
+      "search_ms": 8.219,
+      "index_search_ms": 0.2518,
+      "hit@1": 0.0,
+      "recall@1": 0.0,
+      "hit@3": 0.0,
+      "recall@3": 0.0,
+      "hit@5": 0.0,
+      "recall@5": 0.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.16666666666666666,
+      "first_gold_rank": 6,
+      "ndcg@10": 0.3562071871080222
+    },
+    {
+      "id": "q029",
+      "type": "paraphrase",
+      "question": "Which setting quadruples the NVIDIA graphics command queue capacity so the host processor stalls less often?",
+      "gold_groups": [
+        [
+          "894d908a663e1062"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "894d908a663e1062",
+          "source": "build.md",
+          "lines": [
+            307,
+            311
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "2fa35e95bec9a11f",
+          "source": "moe-cache.md",
+          "lines": [
+            48,
+            50
+          ],
+          "score": 0.030777,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "bdc070195b37a62e",
+          "source": "build.md",
+          "lines": [
+            327,
+            329
+          ],
+          "score": 0.028283,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "11bbf3d7264fda3e",
+          "source": "build.md",
+          "lines": [
+            242,
+            248
+          ],
+          "score": 0.026154,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "95c3c9d400c224ac",
+          "source": "build.md",
+          "lines": [
+            186,
+            193
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "2c1a727125db80ff",
+          "source": "multi-gpu.md",
+          "lines": [
+            104,
+            114
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "d36c60483202fa87",
+          "source": "build.md",
+          "lines": [
+            916,
+            922
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "c92bc65313d8a174",
+          "source": "moe-cache.md",
+          "lines": [
+            15,
+            15
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "69d07d9ae2121d96",
+          "source": "multi-gpu.md",
+          "lines": [
+            54,
+            61
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "27b1fab959bcf500",
+          "source": "server-README.md",
+          "lines": [
+            2346,
+            2353
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 7.422,
+      "index_search_ms": 0.2502,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q030",
+      "type": "paraphrase",
+      "question": "After pushing cross-compiled binaries onto an Android device via adb, why do you need to set a dynamic linker environment variable before launching them?",
+      "gold_groups": [
+        [
+          "cf6441932fee436d"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "088b2d605f27a489",
+          "source": "android.md",
+          "lines": [
+            55,
+            72
+          ],
+          "score": 0.032787,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "2ff59fd52b8036a8",
+          "source": "android.md",
+          "lines": [
+            82,
+            105
+          ],
+          "score": 0.032258,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "37b4e1051390cb90",
+          "source": "android.md",
+          "lines": [
+            64,
+            84
+          ],
+          "score": 0.03101,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "c1cb2d68538d8fde",
+          "source": "android.md",
+          "lines": [
+            24,
+            45
+          ],
+          "score": 0.029418,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "1c3f08ac6edd1345",
+          "source": "build.md",
+          "lines": [
+            698,
+            709
+          ],
+          "score": 0.028992,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "28ecbda5f1f54370",
+          "source": "build.md",
+          "lines": [
+            453,
+            466
+          ],
+          "score": 0.027864,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "18d53f2dbf488d94",
+          "source": "android.md",
+          "lines": [
+            4,
+            15
+          ],
+          "score": 0.027619,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "9bdce1c0d9d4483f",
+          "source": "build.md",
+          "lines": [
+            682,
+            703
+          ],
+          "score": 0.026993,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "cf6441932fee436d",
+          "source": "android.md",
+          "lines": [
+            102,
+            107
+          ],
+          "score": 0.015873,
+          "is_gold": true
+        },
+        {
+          "rank": 10,
+          "chunk_id": "46013ae27d7e8006",
+          "source": "multi-gpu.md",
+          "lines": [
+            45,
+            50
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 8.27,
+      "index_search_ms": 0.2538,
+      "hit@1": 0.0,
+      "recall@1": 0.0,
+      "hit@3": 0.0,
+      "recall@3": 0.0,
+      "hit@5": 0.0,
+      "recall@5": 0.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.1111111111111111,
+      "first_gold_rank": 9,
+      "ndcg@10": 0.3010299956639812
+    },
+    {
+      "id": "q031",
+      "type": "paraphrase",
+      "question": "On average, how much single-threaded processor time does the structured-output library take to figure out which vocabulary entries are permitted at a step, for a Llama 3 vocabulary of about 128k entries?",
+      "gold_groups": [
+        [
+          "423aca8fe7a353c7"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "423aca8fe7a353c7",
+          "source": "llguidance.md",
+          "lines": [
+            26,
+            28
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "3f4cf4c87c2f7b65",
+          "source": "llguidance.md",
+          "lines": [
+            1,
+            5
+          ],
+          "score": 0.029857,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "40057f6d809f554e",
+          "source": "server-README.md",
+          "lines": [
+            1312,
+            1325
+          ],
+          "score": 0.029236,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "1ecc1116802063a5",
+          "source": "speculative.md",
+          "lines": [
+            278,
+            285
+          ],
+          "score": 0.027619,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "fa7c8544427cc359",
+          "source": "ops.md",
+          "lines": [
+            87,
+            94
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "a7e4fc3e2e292cb0",
+          "source": "server-README.md",
+          "lines": [
+            1,
+            17
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "e12a05f8542c673a",
+          "source": "build-s390x.md",
+          "lines": [
+            67,
+            69
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "aeb3b3cdcd73dddd",
+          "source": "server-README.md",
+          "lines": [
+            30,
+            42
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "e2e937d1c940a1f0",
+          "source": "build.md",
+          "lines": [
+            471,
+            475
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "5adb8628a4ace2e4",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            20,
+            24
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 7.815,
+      "index_search_ms": 0.2549,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q032",
+      "type": "paraphrase",
+      "question": "How do you let NVIDIA cards exchange data with each other directly, instead of routing it through host RAM, when running llama.cpp across several of them?",
+      "gold_groups": [
+        [
+          "2c1a727125db80ff"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "2c1a727125db80ff",
+          "source": "multi-gpu.md",
+          "lines": [
+            104,
+            114
+          ],
+          "score": 0.032522,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "46af66b29660350c",
+          "source": "multi-gpu.md",
+          "lines": [
+            1,
+            7
+          ],
+          "score": 0.02938,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "c541c05f7065047e",
+          "source": "build.md",
+          "lines": [
+            331,
+            335
+          ],
+          "score": 0.027212,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "2b18fcbe7fbbdfcb",
+          "source": "moe-cache.md",
+          "lines": [
+            17,
+            29
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "a6cf3cf43e553393",
+          "source": "multi-gpu.md",
+          "lines": [
+            123,
+            125
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "52dbcbfa57bf7c8c",
+          "source": "server-README.md",
+          "lines": [
+            463,
+            465
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "54afd0ce9056aea0",
+          "source": "moe-cache.md",
+          "lines": [
+            69,
+            76
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "69d07d9ae2121d96",
+          "source": "multi-gpu.md",
+          "lines": [
+            54,
+            61
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "ed1761a843fe87c4",
+          "source": "build.md",
+          "lines": [
+            217,
+            226
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "6c761a55c9f6cd6b",
+          "source": "models.md",
+          "lines": [
+            23,
+            26
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032522,
+      "search_ms": 8.178,
+      "index_search_ms": 0.2547,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q033",
+      "type": "paraphrase",
+      "question": "Roughly how much RAM does the hash-based self-drafting approach need, the one where a rolling hash of recent tokens is used to look up the next token in a pool shared by all slots?",
+      "gold_groups": [
+        [
+          "36ea5217509404d4"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "36ea5217509404d4",
+          "source": "speculative.md",
+          "lines": [
+            225,
+            256
+          ],
+          "score": 0.032258,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "5bc4428f99c52277",
+          "source": "speculative.md",
+          "lines": [
+            195,
+            201
+          ],
+          "score": 0.030159,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "a25f943ae68f1f06",
+          "source": "speculative.md",
+          "lines": [
+            203,
+            212
+          ],
+          "score": 0.029727,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "6c7184bfbb4feca8",
+          "source": "server-README.md",
+          "lines": [
+            173,
+            176
+          ],
+          "score": 0.029514,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "0b2a19f7235686ae",
+          "source": "speculative.md",
+          "lines": [
+            437,
+            452
+          ],
+          "score": 0.029469,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "4413298d6561176e",
+          "source": "speculative.md",
+          "lines": [
+            214,
+            223
+          ],
+          "score": 0.028139,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "72ae9b67f1fc5fc3",
+          "source": "speculative.md",
+          "lines": [
+            55,
+            71
+          ],
+          "score": 0.027212,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "ee63316c23956879",
+          "source": "multi-gpu.md",
+          "lines": [
+            9,
+            16
+          ],
+          "score": 0.027047,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "c6f968a4a95f7cbf",
+          "source": "speculative.md",
+          "lines": [
+            262,
+            266
+          ],
+          "score": 0.016393,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "8123c35dfd1ac6cf",
+          "source": "moe-cache.md",
+          "lines": [
+            11,
+            13
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032258,
+      "search_ms": 7.642,
+      "index_search_ms": 0.2556,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q034",
+      "type": "paraphrase",
+      "question": "When a mixture-of-experts model is too big for system RAM, how large must the unpinned, memory-mapped expert weights be compared with the free memory before the expert cache stops reading them through page faults and switches to bypassing the OS page cache?",
+      "gold_groups": [
+        [
+          "2b18fcbe7fbbdfcb"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "2b18fcbe7fbbdfcb",
+          "source": "moe-cache.md",
+          "lines": [
+            17,
+            29
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "55004dc78889a795",
+          "source": "moe-cache.md",
+          "lines": [
+            1,
+            9
+          ],
+          "score": 0.031754,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "2941534ac1155e93",
+          "source": "server-README.md",
+          "lines": [
+            81,
+            84
+          ],
+          "score": 0.031281,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "5256dd81a81f047c",
+          "source": "moe-cache.md",
+          "lines": [
+            31,
+            34
+          ],
+          "score": 0.031258,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "bd15346912a75945",
+          "source": "moe-cache.md",
+          "lines": [
+            42,
+            46
+          ],
+          "score": 0.030798,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "2fa35e95bec9a11f",
+          "source": "moe-cache.md",
+          "lines": [
+            48,
+            50
+          ],
+          "score": 0.03055,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "c92bc65313d8a174",
+          "source": "moe-cache.md",
+          "lines": [
+            15,
+            15
+          ],
+          "score": 0.028577,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "8123c35dfd1ac6cf",
+          "source": "moe-cache.md",
+          "lines": [
+            11,
+            13
+          ],
+          "score": 0.027972,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "857ec48e660a50aa",
+          "source": "moe-cache.md",
+          "lines": [
+            36,
+            46
+          ],
+          "score": 0.027864,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "e7e0bbeb3ceaa0b7",
+          "source": "moe-cache.md",
+          "lines": [
+            50,
+            61
+          ],
+          "score": 0.026501,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 8.271,
+      "index_search_ms": 0.2612,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q035",
+      "type": "paraphrase",
+      "question": "In `llama.cpp`'s text-to-speech input-cleaning matcher, why does a greedy wildcard followed by a specific trailing character always fail to find a match?",
+      "gold_groups": [
+        [
+          "0a81dd638e40c72f"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "a8ba59cd547df23e",
+          "source": "tts-norm-patterns.md",
+          "lines": [
+            1,
+            14
+          ],
+          "score": 0.031545,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "35c02ec509629301",
+          "source": "tts-norm-patterns.md",
+          "lines": [
+            43,
+            62
+          ],
+          "score": 0.030415,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "8157a0e3f6295c31",
+          "source": "tts-norm-patterns.md",
+          "lines": [
+            103,
+            116
+          ],
+          "score": 0.029437,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "0a81dd638e40c72f",
+          "source": "tts-norm-patterns.md",
+          "lines": [
+            126,
+            135
+          ],
+          "score": 0.02938,
+          "is_gold": true
+        },
+        {
+          "rank": 5,
+          "chunk_id": "65a2bc12501e9390",
+          "source": "server-README.md",
+          "lines": [
+            1792,
+            1824
+          ],
+          "score": 0.027885,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "eeeae61dd7b69571",
+          "source": "server-README.md",
+          "lines": [
+            1643,
+            1665
+          ],
+          "score": 0.025978,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "7c572ab0a8658103",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            68,
+            74
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "75be85b39b76c6df",
+          "source": "server-README.md",
+          "lines": [
+            1439,
+            1459
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "b6e32f9684bb17e4",
+          "source": "tts-norm-patterns.md",
+          "lines": [
+            114,
+            124
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "578c461b93a76b6a",
+          "source": "multimodal.md",
+          "lines": [
+            39,
+            42
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.031545,
+      "search_ms": 7.516,
+      "index_search_ms": 0.2578,
+      "hit@1": 0.0,
+      "recall@1": 0.0,
+      "hit@3": 0.0,
+      "recall@3": 0.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.25,
+      "first_gold_rank": 4,
+      "ndcg@10": 0.43067655807339306
+    },
+    {
+      "id": "q036",
+      "type": "paraphrase",
+      "question": "Which online web app lets you modify the embedded key-value properties of a GGUF model file directly without running local scripts?",
+      "gold_groups": [
+        [
+          "6c761a55c9f6cd6b"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "3f180c9a94541bfd",
+          "source": "models.md",
+          "lines": [
+            14,
+            23
+          ],
+          "score": 0.031778,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "9ece4fa271831d29",
+          "source": "server-README.md",
+          "lines": [
+            2252,
+            2283
+          ],
+          "score": 0.031498,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "4ffd3df7add5d43a",
+          "source": "server-README.md",
+          "lines": [
+            2278,
+            2303
+          ],
+          "score": 0.031025,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "1c38db89c2b7d63e",
+          "source": "build-s390x.md",
+          "lines": [
+            84,
+            98
+          ],
+          "score": 0.026671,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "5e8806ddaddc3ec5",
+          "source": "build-s390x.md",
+          "lines": [
+            96,
+            126
+          ],
+          "score": 0.026547,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "13c7c29b45086418",
+          "source": "server-README.md",
+          "lines": [
+            2407,
+            2433
+          ],
+          "score": 0.02632,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "6c3bd98bbf2ba8b7",
+          "source": "preset.md",
+          "lines": [
+            60,
+            93
+          ],
+          "score": 0.016393,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "18d53f2dbf488d94",
+          "source": "android.md",
+          "lines": [
+            4,
+            15
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "6726171f9312284b",
+          "source": "speculative.md",
+          "lines": [
+            138,
+            158
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "2c1a727125db80ff",
+          "source": "multi-gpu.md",
+          "lines": [
+            104,
+            114
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.031778,
+      "search_ms": 7.628,
+      "index_search_ms": 0.2547,
+      "hit@1": 0.0,
+      "recall@1": 0.0,
+      "hit@3": 0.0,
+      "recall@3": 0.0,
+      "hit@5": 0.0,
+      "recall@5": 0.0,
+      "hit@10": 0.0,
+      "recall@10": 0.0,
+      "mrr@10": 0.0,
+      "first_gold_rank": null,
+      "ndcg@10": 0.0
+    },
+    {
+      "id": "q037",
+      "type": "keyword",
+      "question": "What host and port does llama-server listen on by default in the Quick Start?",
+      "gold_groups": [
+        [
+          "1a5c6a41df7e72ca"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "1a5c6a41df7e72ca",
+          "source": "server-README.md",
+          "lines": [
+            501,
+            510
+          ],
+          "score": 0.032522,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "24103be710949ec4",
+          "source": "server-README.md",
+          "lines": [
+            2735,
+            2747
+          ],
+          "score": 0.032002,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "a2a612d9464da9c4",
+          "source": "server-README.md",
+          "lines": [
+            2722,
+            2733
+          ],
+          "score": 0.031498,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "eac168b93383db67",
+          "source": "server-README.md",
+          "lines": [
+            2189,
+            2197
+          ],
+          "score": 0.029857,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "2789abd9f82825c4",
+          "source": "server-README.md",
+          "lines": [
+            2710,
+            2720
+          ],
+          "score": 0.029857,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "70ea0de696b8464d",
+          "source": "function-calling.md",
+          "lines": [
+            283,
+            297
+          ],
+          "score": 0.027984,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "adeb1b881528fd70",
+          "source": "preset.md",
+          "lines": [
+            105,
+            112
+          ],
+          "score": 0.027222,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "a8c313a2cdc6b969",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            26,
+            55
+          ],
+          "score": 0.026905,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "5a93510fa0809894",
+          "source": "docker.md",
+          "lines": [
+            58,
+            73
+          ],
+          "score": 0.02632,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "1e0efd8de4e9c326",
+          "source": "server-README.md",
+          "lines": [
+            198,
+            202
+          ],
+          "score": 0.016393,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032522,
+      "search_ms": 7.606,
+      "index_search_ms": 0.2497,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q038",
+      "type": "keyword",
+      "question": "What is the default value of the timeout_ms key for an MCP server entry?",
+      "gold_groups": [
+        [
+          "d853948f21100416"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "d853948f21100416",
+          "source": "server-README.md",
+          "lines": [
+            424,
+            432
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "43abe1b8b8ce6a54",
+          "source": "server-README.md",
+          "lines": [
+            402,
+            427
+          ],
+          "score": 0.031754,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "28bb047c74fe57ca",
+          "source": "server-README.md",
+          "lines": [
+            215,
+            217
+          ],
+          "score": 0.031514,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "adebf06de54b69ed",
+          "source": "server-README.md",
+          "lines": [
+            432,
+            436
+          ],
+          "score": 0.028665,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "65a2bc12501e9390",
+          "source": "server-README.md",
+          "lines": [
+            1792,
+            1824
+          ],
+          "score": 0.027693,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "dffa56263a606ff0",
+          "source": "server-README.md",
+          "lines": [
+            657,
+            663
+          ],
+          "score": 0.025992,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "e9d5f1ed04e08828",
+          "source": "server-README.md",
+          "lines": [
+            161,
+            168
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "e9674221ee307f7d",
+          "source": "server-README.md",
+          "lines": [
+            213,
+            214
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "87905d91a751f40e",
+          "source": "server-README.md",
+          "lines": [
+            2302,
+            2309
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "ebb7aa87348d36f1",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            53,
+            61
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 8.512,
+      "index_search_ms": 0.2558,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q039",
+      "type": "keyword",
+      "question": "Which command-line flag must be set for the Prometheus /metrics endpoint to be accessible?",
+      "gold_groups": [
+        [
+          "19c6df4f87a991ca"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "19c6df4f87a991ca",
+          "source": "server-README.md",
+          "lines": [
+            1306,
+            1310
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "5d9df87984b412fe",
+          "source": "server-README.md",
+          "lines": [
+            232,
+            237
+          ],
+          "score": 0.031746,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "4e30a35261dfac45",
+          "source": "server-README.md",
+          "lines": [
+            375,
+            382
+          ],
+          "score": 0.029211,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "120d658990d4d1b4",
+          "source": "server-README.md",
+          "lines": [
+            2829,
+            2870
+          ],
+          "score": 0.028485,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "88fa9a7011b300c8",
+          "source": "server-README.md",
+          "lines": [
+            2227,
+            2250
+          ],
+          "score": 0.026585,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "4ffd3df7add5d43a",
+          "source": "server-README.md",
+          "lines": [
+            2278,
+            2303
+          ],
+          "score": 0.026334,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "ad253f6327908208",
+          "source": "build.md",
+          "lines": [
+            709,
+            711
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "40057f6d809f554e",
+          "source": "server-README.md",
+          "lines": [
+            1312,
+            1325
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "ebb7aa87348d36f1",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            53,
+            61
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "4b2b867ac00a7f27",
+          "source": "completions.md",
+          "lines": [
+            1,
+            3
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 7.381,
+      "index_search_ms": 0.2517,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q040",
+      "type": "keyword",
+      "question": "What exact CMake flag must distributors pass when building from a release tag so that LLAMA_VERSION does not get a -dev suffix?",
+      "gold_groups": [
+        [
+          "d31d1e5d8c47d24c"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "d31d1e5d8c47d24c",
+          "source": "release.md",
+          "lines": [
+            41,
+            46
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "5974338c5f679c0e",
+          "source": "release.md",
+          "lines": [
+            5,
+            25
+          ],
+          "score": 0.029206,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "28ecbda5f1f54370",
+          "source": "build.md",
+          "lines": [
+            453,
+            466
+          ],
+          "score": 0.028665,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "5e80ff93d3c4680f",
+          "source": "build.md",
+          "lines": [
+            829,
+            843
+          ],
+          "score": 0.028571,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "a91d9a52c14b8209",
+          "source": "llguidance.md",
+          "lines": [
+            7,
+            18
+          ],
+          "score": 0.028283,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "ad253f6327908208",
+          "source": "build.md",
+          "lines": [
+            709,
+            711
+          ],
+          "score": 0.026847,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "5e55199b976d0c11",
+          "source": "build.md",
+          "lines": [
+            445,
+            456
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "c8ee8bcafb9b3b88",
+          "source": "server-README.md",
+          "lines": [
+            467,
+            478
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "dd158af74af9b2bd",
+          "source": "build.md",
+          "lines": [
+            860,
+            864
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "0c9bed044b174244",
+          "source": "build-s390x.md",
+          "lines": [
+            17,
+            52
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 7.639,
+      "index_search_ms": 0.2527,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q041",
+      "type": "keyword",
+      "question": "What is the default value and what are the four valid options for the SPACEMIT_MEM_BACKEND environment variable on SpacemiT RISC-V devices?",
+      "gold_groups": [
+        [
+          "4b5aae3e305c533e",
+          "ebb7aa87348d36f1"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "ebb7aa87348d36f1",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            53,
+            61
+          ],
+          "score": 0.032266,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "07fde8d1df4318f3",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            72,
+            82
+          ],
+          "score": 0.031754,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "bcbf418817fb2949",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            4,
+            19
+          ],
+          "score": 0.031319,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "4b5aae3e305c533e",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            61,
+            75
+          ],
+          "score": 0.031258,
+          "is_gold": true
+        },
+        {
+          "rank": 5,
+          "chunk_id": "c81f58e27edeb0c0",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            1,
+            2
+          ],
+          "score": 0.030835,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "dd8a0ca6b657b93e",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            100,
+            111
+          ],
+          "score": 0.028446,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "4ffd3df7add5d43a",
+          "source": "server-README.md",
+          "lines": [
+            2278,
+            2303
+          ],
+          "score": 0.027047,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "e959f51aea818ce3",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            106,
+            114
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "4695f2230b0c26ec",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            36,
+            51
+          ],
+          "score": 0.015152,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "842e2fa3c6e7db61",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            119,
+            126
+          ],
+          "score": 0.015152,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032266,
+      "search_ms": 7.947,
+      "index_search_ms": 0.2522,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q042",
+      "type": "keyword",
+      "question": "Which official llama.cpp Docker image tag provides only llama-server compiled with SYCL support, and which platform does it target?",
+      "gold_groups": [
+        [
+          "471d7adf046aadfd",
+          "7f8a3f3d040a8b3e"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "76ca48421e6959e1",
+          "source": "docker.md",
+          "lines": [
+            146,
+            160
+          ],
+          "score": 0.032266,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "0a93e209e5ee9169",
+          "source": "docker.md",
+          "lines": [
+            7,
+            16
+          ],
+          "score": 0.032018,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "2ca92919a233172f",
+          "source": "docker.md",
+          "lines": [
+            114,
+            132
+          ],
+          "score": 0.031025,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "f10d7b79ce625636",
+          "source": "docker.md",
+          "lines": [
+            79,
+            97
+          ],
+          "score": 0.03055,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "2d573ba121270968",
+          "source": "docker.md",
+          "lines": [
+            97,
+            98
+          ],
+          "score": 0.029877,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "471d7adf046aadfd",
+          "source": "docker.md",
+          "lines": [
+            30,
+            35
+          ],
+          "score": 0.02967,
+          "is_gold": true
+        },
+        {
+          "rank": 7,
+          "chunk_id": "d90bce9b4a45276e",
+          "source": "docker.md",
+          "lines": [
+            160,
+            161
+          ],
+          "score": 0.029211,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "d3f633db768786f1",
+          "source": "build.md",
+          "lines": [
+            170,
+            176
+          ],
+          "score": 0.027212,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "3f4cbed9d00b24d5",
+          "source": "docker.md",
+          "lines": [
+            20,
+            25
+          ],
+          "score": 0.027206,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "8c2ef7536dd5281f",
+          "source": "docker.md",
+          "lines": [
+            39,
+            41
+          ],
+          "score": 0.026876,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032266,
+      "search_ms": 7.85,
+      "index_search_ms": 0.2538,
+      "hit@1": 0.0,
+      "recall@1": 0.0,
+      "hit@3": 0.0,
+      "recall@3": 0.0,
+      "hit@5": 0.0,
+      "recall@5": 0.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.16666666666666666,
+      "first_gold_rank": 6,
+      "ndcg@10": 0.3562071871080222
+    },
+    {
+      "id": "q043",
+      "type": "keyword",
+      "question": "What does the --spec-draft-p-split option set, and what is its default value?",
+      "gold_groups": [
+        [
+          "c8d7021baf5cc21d",
+          "d20a00910fa3c816"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "639a9083862d9fec",
+          "source": "server-README.md",
+          "lines": [
+            283,
+            286
+          ],
+          "score": 0.032522,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "4dce9464c2609acc",
+          "source": "server-README.md",
+          "lines": [
+            279,
+            283
+          ],
+          "score": 0.032266,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "c8d7021baf5cc21d",
+          "source": "speculative.md",
+          "lines": [
+            315,
+            328
+          ],
+          "score": 0.031754,
+          "is_gold": true
+        },
+        {
+          "rank": 4,
+          "chunk_id": "d20a00910fa3c816",
+          "source": "speculative.md",
+          "lines": [
+            298,
+            317
+          ],
+          "score": 0.031025,
+          "is_gold": true
+        },
+        {
+          "rank": 5,
+          "chunk_id": "a64824c10eaba45e",
+          "source": "server-README.md",
+          "lines": [
+            264,
+            270
+          ],
+          "score": 0.030769,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "2878b6c854cd00c6",
+          "source": "speculative.md",
+          "lines": [
+            478,
+            486
+          ],
+          "score": 0.029851,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "c2c8f50521e066dd",
+          "source": "server-README.md",
+          "lines": [
+            270,
+            275
+          ],
+          "score": 0.029644,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "e8a4692d6c92193c",
+          "source": "server-README.md",
+          "lines": [
+            289,
+            293
+          ],
+          "score": 0.029139,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "63d78c438b323922",
+          "source": "server-README.md",
+          "lines": [
+            275,
+            279
+          ],
+          "score": 0.028039,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "d4f8ff6f2a285b92",
+          "source": "speculative.md",
+          "lines": [
+            330,
+            348
+          ],
+          "score": 0.027444,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032522,
+      "search_ms": 7.464,
+      "index_search_ms": 0.2514,
+      "hit@1": 0.0,
+      "recall@1": 0.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.3333333333333333,
+      "first_gold_rank": 3,
+      "ndcg@10": 0.5
+    },
+    {
+      "id": "q044",
+      "type": "keyword",
+      "question": "What is the effect of setting LLAMA_MOE_CACHE_WARMUP=0?",
+      "gold_groups": [
+        [
+          "54afd0ce9056aea0"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "54afd0ce9056aea0",
+          "source": "moe-cache.md",
+          "lines": [
+            69,
+            76
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "2941534ac1155e93",
+          "source": "server-README.md",
+          "lines": [
+            81,
+            84
+          ],
+          "score": 0.031754,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "5256dd81a81f047c",
+          "source": "moe-cache.md",
+          "lines": [
+            31,
+            34
+          ],
+          "score": 0.031746,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "857ec48e660a50aa",
+          "source": "moe-cache.md",
+          "lines": [
+            36,
+            46
+          ],
+          "score": 0.030835,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "e7e0bbeb3ceaa0b7",
+          "source": "moe-cache.md",
+          "lines": [
+            50,
+            61
+          ],
+          "score": 0.030303,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "8123c35dfd1ac6cf",
+          "source": "moe-cache.md",
+          "lines": [
+            11,
+            13
+          ],
+          "score": 0.028986,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "4e924f4c2cf5f7a1",
+          "source": "server-README.md",
+          "lines": [
+            177,
+            183
+          ],
+          "score": 0.028571,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "3687f2349a9493bf",
+          "source": "server-README.md",
+          "lines": [
+            169,
+            172
+          ],
+          "score": 0.027746,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "07d02fb82ed626f4",
+          "source": "multi-gpu.md",
+          "lines": [
+            80,
+            92
+          ],
+          "score": 0.026389,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "b904f45b6408ee10",
+          "source": "speculative.md",
+          "lines": [
+            359,
+            374
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 8.098,
+      "index_search_ms": 0.2511,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q045",
+      "type": "keyword",
+      "question": "In `llama-embedding`, what exact integer scaling constant is used in the formula for `--embd-normalize 0` (max absolute int16)?",
+      "gold_groups": [
+        [
+          "99e3d343504cca1e"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "99e3d343504cca1e",
+          "source": "embedding-README.md",
+          "lines": [
+            24,
+            31
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "1e0efd8de4e9c326",
+          "source": "server-README.md",
+          "lines": [
+            198,
+            202
+          ],
+          "score": 0.031754,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "bb1331abbea71afc",
+          "source": "embedding-README.md",
+          "lines": [
+            51,
+            55
+          ],
+          "score": 0.031514,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "05d4c505ee9ec998",
+          "source": "embedding-README.md",
+          "lines": [
+            57,
+            61
+          ],
+          "score": 0.02967,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "35e492a1317f88c0",
+          "source": "server-README.md",
+          "lines": [
+            58,
+            63
+          ],
+          "score": 0.029412,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "731738339d841019",
+          "source": "embedding-README.md",
+          "lines": [
+            1,
+            3
+          ],
+          "score": 0.02885,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "dc69c9b90fe0baae",
+          "source": "server-README.md",
+          "lines": [
+            190,
+            194
+          ],
+          "score": 0.028577,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "4b184283f8827595",
+          "source": "server-README.md",
+          "lines": [
+            804,
+            827
+          ],
+          "score": 0.027972,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "951a560c9bb6d7c9",
+          "source": "server-README.md",
+          "lines": [
+            63,
+            67
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "003c8d63ff3bdc00",
+          "source": "server-README.md",
+          "lines": [
+            194,
+            198
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 8.021,
+      "index_search_ms": 0.2518,
+      "hit@1": 1.0,
+      "recall@1": 1.0,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 1.0
+    },
+    {
+      "id": "q046",
+      "type": "multi_hop",
+      "question": "In router mode with the disk prompt cache enabled, how many seconds does an unloaded model get to save its prompts if stop-timeout is left at its default?",
+      "gold_groups": [
+        [
+          "4e30a35261dfac45"
+        ],
+        [
+          "87905d91a751f40e"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "4e30a35261dfac45",
+          "source": "server-README.md",
+          "lines": [
+            375,
+            382
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "a6bfe105b5824f7f",
+          "source": "server-README.md",
+          "lines": [
+            358,
+            369
+          ],
+          "score": 0.031281,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "ee5b40559ad7c237",
+          "source": "server-README.md",
+          "lines": [
+            1331,
+            1337
+          ],
+          "score": 0.031054,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "6c7184bfbb4feca8",
+          "source": "server-README.md",
+          "lines": [
+            173,
+            176
+          ],
+          "score": 0.03031,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "13f2fa889a78e116",
+          "source": "server-README.md",
+          "lines": [
+            370,
+            378
+          ],
+          "score": 0.029911,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "b0601cfc41e7494c",
+          "source": "server-README.md",
+          "lines": [
+            2813,
+            2825
+          ],
+          "score": 0.029324,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "5d9df87984b412fe",
+          "source": "server-README.md",
+          "lines": [
+            232,
+            237
+          ],
+          "score": 0.028986,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "3687f2349a9493bf",
+          "source": "server-README.md",
+          "lines": [
+            169,
+            172
+          ],
+          "score": 0.028169,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "6b5a46f1170f0a7f",
+          "source": "server-README.md",
+          "lines": [
+            1342,
+            1360
+          ],
+          "score": 0.028139,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "27b1fab959bcf500",
+          "source": "server-README.md",
+          "lines": [
+            2346,
+            2353
+          ],
+          "score": 0.025321,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 8.695,
+      "index_search_ms": 0.2623,
+      "hit@1": 1.0,
+      "recall@1": 0.5,
+      "hit@3": 1.0,
+      "recall@3": 0.5,
+      "hit@5": 1.0,
+      "recall@5": 0.5,
+      "hit@10": 1.0,
+      "recall@10": 0.5,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 0.6131471927654584
+    },
+    {
+      "id": "q047",
+      "type": "multi_hop",
+      "question": "Which argument turns on automatic sleep mode, and what is its default value (is sleep on or off out of the box)?",
+      "gold_groups": [
+        [
+          "b0601cfc41e7494c"
+        ],
+        [
+          "2b47a53b043d359e"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "b0601cfc41e7494c",
+          "source": "server-README.md",
+          "lines": [
+            2813,
+            2825
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "c81a88c9d89952a6",
+          "source": "server-README.md",
+          "lines": [
+            317,
+            331
+          ],
+          "score": 0.028309,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "54afd0ce9056aea0",
+          "source": "moe-cache.md",
+          "lines": [
+            69,
+            76
+          ],
+          "score": 0.026389,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "2ae919fada10dd2d",
+          "source": "server-README.md",
+          "lines": [
+            1096,
+            1108
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "a1bdaf984ef3bbef",
+          "source": "server-README.md",
+          "lines": [
+            1727,
+            1738
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "83f3e979599d4e71",
+          "source": "multi-gpu.md",
+          "lines": [
+            33,
+            40
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "26fc32445c01bc35",
+          "source": "ops.md",
+          "lines": [
+            118,
+            126
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "f14fdb6cbf8489b8",
+          "source": "server-README.md",
+          "lines": [
+            88,
+            91
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "4e924f4c2cf5f7a1",
+          "source": "server-README.md",
+          "lines": [
+            177,
+            183
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "1ddb790c50d3d00a",
+          "source": "ops.md",
+          "lines": [
+            110,
+            118
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 7.478,
+      "index_search_ms": 0.2497,
+      "hit@1": 1.0,
+      "recall@1": 0.5,
+      "hit@3": 1.0,
+      "recall@3": 0.5,
+      "hit@5": 1.0,
+      "recall@5": 0.5,
+      "hit@10": 1.0,
+      "recall@10": 0.5,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 0.6131471927654584
+    },
+    {
+      "id": "q048",
+      "type": "multi_hop",
+      "question": "If you want to serve a model on an IBM Z mainframe using the official s390x server Docker image, which image tag can you use and what endianness must the GGUF model have?",
+      "gold_groups": [
+        [
+          "8c2ef7536dd5281f",
+          "bd10a6a7c062def1"
+        ],
+        [
+          "1c38db89c2b7d63e"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "1c38db89c2b7d63e",
+          "source": "build-s390x.md",
+          "lines": [
+            84,
+            98
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "e0d9eb7a65e04abd",
+          "source": "build-s390x.md",
+          "lines": [
+            1,
+            2
+          ],
+          "score": 0.03125,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "b8844aaeff1a6482",
+          "source": "build-s390x.md",
+          "lines": [
+            217,
+            225
+          ],
+          "score": 0.030159,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "fbef361ab34da4bd",
+          "source": "build.md",
+          "lines": [
+            896,
+            898
+          ],
+          "score": 0.029828,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "0a93e209e5ee9169",
+          "source": "docker.md",
+          "lines": [
+            7,
+            16
+          ],
+          "score": 0.029199,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "8c2ef7536dd5281f",
+          "source": "docker.md",
+          "lines": [
+            39,
+            41
+          ],
+          "score": 0.02901,
+          "is_gold": true
+        },
+        {
+          "rank": 7,
+          "chunk_id": "c817bd644dbe999f",
+          "source": "build-s390x.md",
+          "lines": [
+            185,
+            199
+          ],
+          "score": 0.028787,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "5e8806ddaddc3ec5",
+          "source": "build-s390x.md",
+          "lines": [
+            96,
+            126
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "40745f51fff15d94",
+          "source": "build-s390x.md",
+          "lines": [
+            122,
+            141
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "2789abd9f82825c4",
+          "source": "server-README.md",
+          "lines": [
+            2710,
+            2720
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 7.708,
+      "index_search_ms": 0.2537,
+      "hit@1": 1.0,
+      "recall@1": 0.5,
+      "hit@3": 1.0,
+      "recall@3": 0.5,
+      "hit@5": 1.0,
+      "recall@5": 0.5,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 0.8315546295836225
+    },
+    {
+      "id": "q049",
+      "type": "multi_hop",
+      "question": "According to the release and installation docs, how do package managers obtain official llama.cpp releases, and which pre-built package manager supports Windows, Mac, and Linux?",
+      "gold_groups": [
+        [
+          "486cc73cfed10e48"
+        ],
+        [
+          "892db224eb9ef936"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "a71b1282eb1b1070",
+          "source": "install.md",
+          "lines": [
+            1,
+            9
+          ],
+          "score": 0.032522,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "a8c313a2cdc6b969",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            26,
+            55
+          ],
+          "score": 0.031498,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "57138c83171b9ee7",
+          "source": "install.md",
+          "lines": [
+            46,
+            52
+          ],
+          "score": 0.031281,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "892db224eb9ef936",
+          "source": "install.md",
+          "lines": [
+            11,
+            36
+          ],
+          "score": 0.030579,
+          "is_gold": true
+        },
+        {
+          "rank": 5,
+          "chunk_id": "43bae0a578ae3e56",
+          "source": "install.md",
+          "lines": [
+            38,
+            44
+          ],
+          "score": 0.030536,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "61dba386ad8690cc",
+          "source": "install.md",
+          "lines": [
+            62,
+            78
+          ],
+          "score": 0.029877,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "d76167de2c010f97",
+          "source": "install.md",
+          "lines": [
+            54,
+            60
+          ],
+          "score": 0.027242,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "2300a82451de8e97",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            1,
+            11
+          ],
+          "score": 0.027106,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "486cc73cfed10e48",
+          "source": "release.md",
+          "lines": [
+            48,
+            55
+          ],
+          "score": 0.016393,
+          "is_gold": true
+        },
+        {
+          "rank": 10,
+          "chunk_id": "a91d9a52c14b8209",
+          "source": "llguidance.md",
+          "lines": [
+            7,
+            18
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032522,
+      "search_ms": 8.009,
+      "index_search_ms": 0.2637,
+      "hit@1": 0.0,
+      "recall@1": 0.0,
+      "hit@3": 0.0,
+      "recall@3": 0.0,
+      "hit@5": 1.0,
+      "recall@5": 0.5,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.25,
+      "first_gold_rank": 4,
+      "ndcg@10": 0.448643819352159
+    },
+    {
+      "id": "q050",
+      "type": "multi_hop",
+      "question": "If I run llama-server with the experimental tensor split mode, can I use backend sampling, and which KV cache types can I use?",
+      "gold_groups": [
+        [
+          "3893c7907ce2df2f"
+        ],
+        [
+          "07d02fb82ed626f4"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "07d02fb82ed626f4",
+          "source": "multi-gpu.md",
+          "lines": [
+            80,
+            92
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "a6cf3cf43e553393",
+          "source": "multi-gpu.md",
+          "lines": [
+            123,
+            125
+          ],
+          "score": 0.031754,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "3893c7907ce2df2f",
+          "source": "speculative.md",
+          "lines": [
+            272,
+            276
+          ],
+          "score": 0.031258,
+          "is_gold": true
+        },
+        {
+          "rank": 4,
+          "chunk_id": "288b75019cf65009",
+          "source": "multi-gpu.md",
+          "lines": [
+            116,
+            123
+          ],
+          "score": 0.030777,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "1299e771ffa28944",
+          "source": "build.md",
+          "lines": [
+            466,
+            469
+          ],
+          "score": 0.029762,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "5f990674c400a8c9",
+          "source": "multi-gpu.md",
+          "lines": [
+            18,
+            26
+          ],
+          "score": 0.029211,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "46013ae27d7e8006",
+          "source": "multi-gpu.md",
+          "lines": [
+            45,
+            50
+          ],
+          "score": 0.029199,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "f14fdb6cbf8489b8",
+          "source": "server-README.md",
+          "lines": [
+            88,
+            91
+          ],
+          "score": 0.02879,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "86db3aa1f41fe7a2",
+          "source": "multi-gpu.md",
+          "lines": [
+            41,
+            45
+          ],
+          "score": 0.028665,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "b904f45b6408ee10",
+          "source": "speculative.md",
+          "lines": [
+            359,
+            374
+          ],
+          "score": 0.027912,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 7.485,
+      "index_search_ms": 0.2532,
+      "hit@1": 1.0,
+      "recall@1": 0.5,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 0.9197207891481876
+    },
+    {
+      "id": "q051",
+      "type": "multi_hop",
+      "question": "Which chat-template kwarg does the example preset.ini set for the gpt-oss-120b model, and which native tool-call format does llama.cpp's function calling use for GPT-OSS models?",
+      "gold_groups": [
+        [
+          "6a2e0beb3ad555a5",
+          "6c3bd98bbf2ba8b7",
+          "9b1cbea78cf0354a"
+        ],
+        [
+          "742881751e9357df"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "742881751e9357df",
+          "source": "function-calling.md",
+          "lines": [
+            6,
+            27
+          ],
+          "score": 0.032266,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "b23230b300619248",
+          "source": "function-calling.md",
+          "lines": [
+            330,
+            351
+          ],
+          "score": 0.031778,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "9ece4fa271831d29",
+          "source": "server-README.md",
+          "lines": [
+            2252,
+            2283
+          ],
+          "score": 0.030415,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "2e0b5a63f911eadf",
+          "source": "server-README.md",
+          "lines": [
+            1588,
+            1621
+          ],
+          "score": 0.030366,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "6c3bd98bbf2ba8b7",
+          "source": "preset.md",
+          "lines": [
+            60,
+            93
+          ],
+          "score": 0.029287,
+          "is_gold": true
+        },
+        {
+          "rank": 6,
+          "chunk_id": "fed76965fc95170e",
+          "source": "autoparser.md",
+          "lines": [
+            520,
+            526
+          ],
+          "score": 0.028382,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "4ffd3df7add5d43a",
+          "source": "server-README.md",
+          "lines": [
+            2278,
+            2303
+          ],
+          "score": 0.027972,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "94901b4d67e63bf3",
+          "source": "function-calling.md",
+          "lines": [
+            1,
+            4
+          ],
+          "score": 0.027864,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "8cfeaa4e0dafe8f2",
+          "source": "server-README.md",
+          "lines": [
+            254,
+            254
+          ],
+          "score": 0.026709,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "c3081c88f7053b6b",
+          "source": "preset.md",
+          "lines": [
+            3,
+            5
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032266,
+      "search_ms": 7.97,
+      "index_search_ms": 0.2755,
+      "hit@1": 1.0,
+      "recall@1": 0.5,
+      "hit@3": 1.0,
+      "recall@3": 0.5,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 0.8503449055347546
+    },
+    {
+      "id": "q052",
+      "type": "multi_hop",
+      "question": "For models with a per-layer embedding (PLE) table, which tensor is excluded by `--no-ple` during GGUF export, and above what tensor size threshold does `llama-server`'s `--lazy-mode auto` read such tensors from disk on demand?",
+      "gold_groups": [
+        [
+          "c025560a4014c2ba"
+        ],
+        [
+          "fdc4c048375cc099"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "c025560a4014c2ba",
+          "source": "models.md",
+          "lines": [
+            28,
+            38
+          ],
+          "score": 0.032787,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "d3cadb6ea1660f1d",
+          "source": "models.md",
+          "lines": [
+            40,
+            44
+          ],
+          "score": 0.032002,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "fdc4c048375cc099",
+          "source": "server-README.md",
+          "lines": [
+            75,
+            76
+          ],
+          "score": 0.032002,
+          "is_gold": true
+        },
+        {
+          "rank": 4,
+          "chunk_id": "7a111c62f1f9c6ef",
+          "source": "models.md",
+          "lines": [
+            46,
+            46
+          ],
+          "score": 0.03101,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "83f3e979599d4e71",
+          "source": "multi-gpu.md",
+          "lines": [
+            33,
+            40
+          ],
+          "score": 0.029418,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "07d02fb82ed626f4",
+          "source": "multi-gpu.md",
+          "lines": [
+            80,
+            92
+          ],
+          "score": 0.029324,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "74aefd35d47cb312",
+          "source": "server-README.md",
+          "lines": [
+            85,
+            87
+          ],
+          "score": 0.027799,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "2fa35e95bec9a11f",
+          "source": "moe-cache.md",
+          "lines": [
+            48,
+            50
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "3fc7fd03d9d1d4d5",
+          "source": "build.md",
+          "lines": [
+            617,
+            625
+          ],
+          "score": 0.015152,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "a6cf3cf43e553393",
+          "source": "multi-gpu.md",
+          "lines": [
+            123,
+            125
+          ],
+          "score": 0.015152,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 8.013,
+      "index_search_ms": 0.2654,
+      "hit@1": 1.0,
+      "recall@1": 0.5,
+      "hit@3": 1.0,
+      "recall@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 0.9197207891481876
+    },
+    {
+      "id": "q053",
+      "type": "multi_hop",
+      "question": "Which single-file image format decoder library is used by `llama.cpp`'s multimodal subsystem, and what CLI flag disables the default GPU offloading of the multimodal projector?",
+      "gold_groups": [
+        [
+          "e55786c8b9b9b6ec"
+        ],
+        [
+          "db30227bd22e9895",
+          "e82b40b6eebd96da"
+        ]
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "e82b40b6eebd96da",
+          "source": "multimodal.md",
+          "lines": [
+            1,
+            21
+          ],
+          "score": 0.032258,
+          "is_gold": true
+        },
+        {
+          "rank": 2,
+          "chunk_id": "db30227bd22e9895",
+          "source": "multimodal.md",
+          "lines": [
+            17,
+            39
+          ],
+          "score": 0.032018,
+          "is_gold": true
+        },
+        {
+          "rank": 3,
+          "chunk_id": "6a0483cb93c4bb70",
+          "source": "server-README.md",
+          "lines": [
+            186,
+            189
+          ],
+          "score": 0.030798,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "2d573ba121270968",
+          "source": "docker.md",
+          "lines": [
+            97,
+            98
+          ],
+          "score": 0.030159,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "c8b8077aff2f7354",
+          "source": "multi-gpu.md",
+          "lines": [
+            95,
+            103
+          ],
+          "score": 0.029274,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "e55786c8b9b9b6ec",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            97,
+            103
+          ],
+          "score": 0.029214,
+          "is_gold": true
+        },
+        {
+          "rank": 7,
+          "chunk_id": "0a93e209e5ee9169",
+          "source": "docker.md",
+          "lines": [
+            7,
+            16
+          ],
+          "score": 0.028543,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "6b381759917e9bf8",
+          "source": "server-README.md",
+          "lines": [
+            183,
+            186
+          ],
+          "score": 0.028485,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "d90bce9b4a45276e",
+          "source": "docker.md",
+          "lines": [
+            160,
+            161
+          ],
+          "score": 0.02837,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "a7e4fc3e2e292cb0",
+          "source": "server-README.md",
+          "lines": [
+            1,
+            17
+          ],
+          "score": 0.028283,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032258,
+      "search_ms": 7.936,
+      "index_search_ms": 0.2564,
+      "hit@1": 1.0,
+      "recall@1": 0.5,
+      "hit@3": 1.0,
+      "recall@3": 0.5,
+      "hit@5": 1.0,
+      "recall@5": 0.5,
+      "hit@10": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "first_gold_rank": 1,
+      "ndcg@10": 0.8315546295836225
+    },
+    {
+      "id": "q054",
+      "type": "unanswerable",
+      "question": "How do you generate and install Zsh or Fish shell completion scripts for `llama-cli`?",
+      "gold_groups": [],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "ae671dd4e4827c89",
+          "source": "completions.md",
+          "lines": [
+            5,
+            17
+          ],
+          "score": 0.032787,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "76ca48421e6959e1",
+          "source": "docker.md",
+          "lines": [
+            146,
+            160
+          ],
+          "score": 0.029857,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "d90bce9b4a45276e",
+          "source": "docker.md",
+          "lines": [
+            160,
+            161
+          ],
+          "score": 0.029762,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "105cb6423c2c1bf1",
+          "source": "android.md",
+          "lines": [
+            39,
+            53
+          ],
+          "score": 0.028958,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "2ca92919a233172f",
+          "source": "docker.md",
+          "lines": [
+            114,
+            132
+          ],
+          "score": 0.02879,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "7ec687bdcd443467",
+          "source": "build.md",
+          "lines": [
+            649,
+            657
+          ],
+          "score": 0.027972,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "0a93e209e5ee9169",
+          "source": "docker.md",
+          "lines": [
+            7,
+            16
+          ],
+          "score": 0.027885,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "f10d7b79ce625636",
+          "source": "docker.md",
+          "lines": [
+            79,
+            97
+          ],
+          "score": 0.027746,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "c1cb2d68538d8fde",
+          "source": "android.md",
+          "lines": [
+            24,
+            45
+          ],
+          "score": 0.027397,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "5a93510fa0809894",
+          "source": "docker.md",
+          "lines": [
+            58,
+            73
+          ],
+          "score": 0.027072,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 7.652,
+      "index_search_ms": 0.2506
+    },
+    {
+      "id": "q055",
+      "type": "unanswerable",
+      "question": "On what exact calendar date was `llama.cpp` v1.0.0 officially released?",
+      "gold_groups": [],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "838c01c574e6f924",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            16,
+            16
+          ],
+          "score": 0.032266,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "2300a82451de8e97",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            1,
+            11
+          ],
+          "score": 0.031754,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "57138c83171b9ee7",
+          "source": "install.md",
+          "lines": [
+            46,
+            52
+          ],
+          "score": 0.02781,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "43bae0a578ae3e56",
+          "source": "install.md",
+          "lines": [
+            38,
+            44
+          ],
+          "score": 0.02632,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "c72fe4a43735ac75",
+          "source": "release.md",
+          "lines": [
+            1,
+            3
+          ],
+          "score": 0.016393,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "e4a18a52b368513f",
+          "source": "build.md",
+          "lines": [
+            849,
+            858
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "af527b449ac47529",
+          "source": "server-README.md",
+          "lines": [
+            1778,
+            1793
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "5974338c5f679c0e",
+          "source": "release.md",
+          "lines": [
+            5,
+            25
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "333b3968801dee56",
+          "source": "build.md",
+          "lines": [
+            731,
+            737
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "5adb8628a4ace2e4",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            20,
+            24
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032266,
+      "search_ms": 7.389,
+      "index_search_ms": 0.2525
+    },
+    {
+      "id": "q056",
+      "type": "unanswerable",
+      "question": "What is the measured tokens-per-second generation speed of Llama 3 8B Q4_K_M on an NVIDIA GeForce RTX 4090 in `llama.cpp`?",
+      "gold_groups": [],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "11bbf3d7264fda3e",
+          "source": "build.md",
+          "lines": [
+            242,
+            248
+          ],
+          "score": 0.031319,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "18c89cb696d6ee96",
+          "source": "build.md",
+          "lines": [
+            318,
+            325
+          ],
+          "score": 0.02879,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "38ca8ff46ca6b72d",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            16,
+            18
+          ],
+          "score": 0.016393,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "3038de07fd427350",
+          "source": "function-calling.md",
+          "lines": [
+            297,
+            310
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "423aca8fe7a353c7",
+          "source": "llguidance.md",
+          "lines": [
+            26,
+            28
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "9f42990b6b0ed1f8",
+          "source": "function-calling.md",
+          "lines": [
+            310,
+            322
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "a6cf3cf43e553393",
+          "source": "multi-gpu.md",
+          "lines": [
+            123,
+            125
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "1299e771ffa28944",
+          "source": "build.md",
+          "lines": [
+            466,
+            469
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "cb5cb8f191efed77",
+          "source": "server-README.md",
+          "lines": [
+            2373,
+            2403
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "70ea0de696b8464d",
+          "source": "function-calling.md",
+          "lines": [
+            283,
+            297
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.031319,
+      "search_ms": 8.366,
+      "index_search_ms": 0.2775
+    },
+    {
+      "id": "q057",
+      "type": "unanswerable",
+      "question": "Does `llama-retrieval` support persisting its chunk embeddings to a FAISS or HNSW vector index on disk?",
+      "gold_groups": [],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "5496db8fc231976a",
+          "source": "retrieval-README.md",
+          "lines": [
+            1,
+            6
+          ],
+          "score": 0.031746,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "fdc4c048375cc099",
+          "source": "server-README.md",
+          "lines": [
+            75,
+            76
+          ],
+          "score": 0.031319,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "c3d29f402efe6cc7",
+          "source": "server-README.md",
+          "lines": [
+            1118,
+            1156
+          ],
+          "score": 0.029828,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "731738339d841019",
+          "source": "embedding-README.md",
+          "lines": [
+            1,
+            3
+          ],
+          "score": 0.029644,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "a7e4fc3e2e292cb0",
+          "source": "server-README.md",
+          "lines": [
+            1,
+            17
+          ],
+          "score": 0.029287,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "bc4551cee3394c78",
+          "source": "retrieval-README.md",
+          "lines": [
+            8,
+            39
+          ],
+          "score": 0.016393,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "423aca8fe7a353c7",
+          "source": "llguidance.md",
+          "lines": [
+            26,
+            28
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "ed86ff5146570317",
+          "source": "server-README.md",
+          "lines": [
+            97,
+            102
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "3038de07fd427350",
+          "source": "function-calling.md",
+          "lines": [
+            297,
+            310
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "92a217c6a98c9f1b",
+          "source": "server-README.md",
+          "lines": [
+            384,
+            392
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.031746,
+      "search_ms": 7.626,
+      "index_search_ms": 0.2571
+    },
+    {
+      "id": "q058",
+      "type": "unanswerable",
+      "question": "What is the official Flatpak or Snap package name for installing pre-built `llama.cpp` on Linux?",
+      "gold_groups": [],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "a71b1282eb1b1070",
+          "source": "install.md",
+          "lines": [
+            1,
+            9
+          ],
+          "score": 0.032787,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "a8c313a2cdc6b969",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            26,
+            55
+          ],
+          "score": 0.031746,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "61dba386ad8690cc",
+          "source": "install.md",
+          "lines": [
+            62,
+            78
+          ],
+          "score": 0.031514,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "43bae0a578ae3e56",
+          "source": "install.md",
+          "lines": [
+            38,
+            44
+          ],
+          "score": 0.029412,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "c1cb2d68538d8fde",
+          "source": "android.md",
+          "lines": [
+            24,
+            45
+          ],
+          "score": 0.027313,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "57138c83171b9ee7",
+          "source": "install.md",
+          "lines": [
+            46,
+            52
+          ],
+          "score": 0.026944,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "5adb8628a4ace2e4",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            20,
+            24
+          ],
+          "score": 0.025833,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "486cc73cfed10e48",
+          "source": "release.md",
+          "lines": [
+            48,
+            55
+          ],
+          "score": 0.016129,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "67850943f70ade3d",
+          "source": "autoparser.md",
+          "lines": [
+            361,
+            363
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "bcbf418817fb2949",
+          "source": "build-riscv64-spacemit.md",
+          "lines": [
+            4,
+            19
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032787,
+      "search_ms": 8.305,
+      "index_search_ms": 0.2609
+    },
+    {
+      "id": "q059",
+      "type": "unanswerable",
+      "question": "How much does it cost per hour to host a `llama.cpp` model on Hugging Face Inference Endpoints?",
+      "gold_groups": [],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "08bb318c9f10c3d2",
+          "source": "models.md",
+          "lines": [
+            1,
+            16
+          ],
+          "score": 0.032266,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "a7e4fc3e2e292cb0",
+          "source": "server-README.md",
+          "lines": [
+            1,
+            17
+          ],
+          "score": 0.031099,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "3f180c9a94541bfd",
+          "source": "models.md",
+          "lines": [
+            14,
+            23
+          ],
+          "score": 0.031025,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "6c761a55c9f6cd6b",
+          "source": "models.md",
+          "lines": [
+            23,
+            26
+          ],
+          "score": 0.030415,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "5adb8628a4ace2e4",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            20,
+            24
+          ],
+          "score": 0.030214,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "6a2e0beb3ad555a5",
+          "source": "preset.md",
+          "lines": [
+            11,
+            51
+          ],
+          "score": 0.028175,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "7ec1eb96c42c2a90",
+          "source": "server-README.md",
+          "lines": [
+            13,
+            22
+          ],
+          "score": 0.028083,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "a8c313a2cdc6b969",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            26,
+            55
+          ],
+          "score": 0.027425,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "a6cf3cf43e553393",
+          "source": "multi-gpu.md",
+          "lines": [
+            123,
+            125
+          ],
+          "score": 0.027151,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "2300a82451de8e97",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            1,
+            11
+          ],
+          "score": 0.027032,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.032266,
+      "search_ms": 7.546,
+      "index_search_ms": 0.2558
+    },
+    {
+      "id": "q060",
+      "type": "unanswerable",
+      "question": "Does `llama-server` implement the OpenAI `/v1/images/generations` endpoint for running Stable Diffusion or Flux models?",
+      "gold_groups": [],
+      "retrieved": [
+        {
+          "rank": 1,
+          "chunk_id": "a7e4fc3e2e292cb0",
+          "source": "server-README.md",
+          "lines": [
+            1,
+            17
+          ],
+          "score": 0.030622,
+          "is_gold": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "e79fc16cbdc446db",
+          "source": "server-README.md",
+          "lines": [
+            1531,
+            1537
+          ],
+          "score": 0.029287,
+          "is_gold": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "eac168b93383db67",
+          "source": "server-README.md",
+          "lines": [
+            2189,
+            2197
+          ],
+          "score": 0.026709,
+          "is_gold": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "47b8daea5be13840",
+          "source": "llama.cpp-README.md",
+          "lines": [
+            49,
+            64
+          ],
+          "score": 0.016393,
+          "is_gold": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "38052e581c7d7916",
+          "source": "server-README.md",
+          "lines": [
+            1835,
+            1845
+          ],
+          "score": 0.016393,
+          "is_gold": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "3038de07fd427350",
+          "source": "function-calling.md",
+          "lines": [
+            297,
+            310
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "65a2bc12501e9390",
+          "source": "server-README.md",
+          "lines": [
+            1792,
+            1824
+          ],
+          "score": 0.015873,
+          "is_gold": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "08bb318c9f10c3d2",
+          "source": "models.md",
+          "lines": [
+            1,
+            16
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 9,
+          "chunk_id": "bde8d8efdd83c14b",
+          "source": "server-README.md",
+          "lines": [
+            2402,
+            2404
+          ],
+          "score": 0.015625,
+          "is_gold": false
+        },
+        {
+          "rank": 10,
+          "chunk_id": "0a93e209e5ee9169",
+          "source": "docker.md",
+          "lines": [
+            7,
+            16
+          ],
+          "score": 0.015385,
+          "is_gold": false
+        }
+      ],
+      "top1_score": 0.030622,
+      "search_ms": 7.661,
+      "index_search_ms": 0.2605
+    }
+  ]
+}
