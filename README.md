@@ -1,125 +1,80 @@
 # MiniRAG-C++
 
-A small, evaluable local document RAG engine written in C++ on top of llama.cpp.
-It answers questions over a frozen snapshot of llama.cpp documentation, with numbered citations.
+一个基于本地 `llama.cpp`、用 **C++17** 从零实现的小而完整、可定量评测的文档 RAG 引擎。它对 25 篇冻结的 `llama.cpp` Markdown 文档建立索引，支持 **Dense Flat / BM25 / Hybrid (RRF) / HNSW** 四种检索模式，生成带 `[n]` 行内引用且可回溯至「文件 + 标题路径 + 行号」的回答，并在同一套 60 题冻结评测集上量化每个设计选择的收益与代价。
 
-> 目标：把 RAG 的每个环节做对、量出来、讲清楚；为 7–8 分钟专业问答提供可验证的项目材料（无现场演示）。
+> 项目目标：不堆砌黑盒框架，而是把 RAG 的每个环节做对、量出来、讲清楚——为 **7–8 分钟技术问答**提供可验证的代码、实验数据、架构决策与失败案例。
 
-## 当前状态（2026-12-31）
-
-- ✅ **P0 完成**：环境、模型、两个 llama-server（8080 chat / 8081 embedding）、语料冻结、设计文档。
-- ✅ **P1 完成**：Markdown chunker → `/v1/embeddings` → Flat 余弦检索 → prompt → chat → 带引用回答 → CLI。
-- ⏳ **P2 尚未开始**：正式评测集（60 题）与定量指标。
-- 验收记录：[artifacts/p1/verification.md](artifacts/p1/verification.md)。llama.cpp 在 `../build/llama.cpp/bin/`，模型在 `../models/`（均不进 git）。
-
-## 快速开始
-
-以下命令在 `mini-rag/` 目录执行。需要两个本机 llama-server 已运行（端口 8081 / 8080）。
-
-```bash
-# 终端 A：embedding（从工作区根目录启动）
-../build/llama.cpp/bin/llama-server -m ../models/bge-base-en-v1.5-f16.gguf \
-  --embedding --pooling cls --host 127.0.0.1 --port 8081 -ngl 99
-
-# 终端 B：chat
-../build/llama.cpp/bin/llama-server -m ../models/qwen2.5-3b-instruct-q4_k_m.gguf \
-  --host 127.0.0.1 --port 8080 -c 4096 -ngl 99
-
-# 构建与测试
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j 8
-ctest --test-dir build --output-on-failure
-
-# 建索引：25 个 Markdown -> 581 chunks / 768 维
-./build/mini-rag index --corpus data/corpus --out data/index --chunks data/chunks.jsonl
-
-# 检索（不生成）
-./build/mini-rag search "How is llama-retrieval used?" --top-k 5
-
-# 完整 RAG，带引用；日志默认写入 artifacts/p1/ask-logs/
-./build/mini-rag ask "What does the llama-retrieval example demonstrate?" --top-k 5
-```
-
-`ask` 输出示例（真实 smoke 结果）：
+## 一页架构图
 
 ```text
-根据资料[1]，llama-retrieval 示例演示了基于余弦相似度的简单检索技术。
+[离线建索引: mini-rag index]
+  25 篇冻结 Markdown (460 KB)
+    ──► src/chunker (ATX 标题感知 + fence 保护 + UTF-8 安全切长行 + 400/80 tok 滑窗)
+    ──► data/chunks.jsonl (581 chunks, 150,909 tokens, SHA 可复现)
+    ──► src/embedding_client (/v1/embeddings, bge-base-en-v1.5-f16, CLS pooling, L2 归一化)
+    ──► data/index/{vectors.f32 (1.70 MB), meta.json}
 
---- Sources ---
-[1] chunk=5496db8fc231976a | 来源: retrieval-README.md | 标题: llama.cpp/examples/retrieval | 行: 1-6 | score=0.8146
-...
+[在线检索与生成: mini-rag search / ask / serve]
+  User Query
+    ├──► Dense 路: src/vector_index (Flat 余弦) 或 src/hnsw_index (hnswlib M=16, efC=200)
+    └──► 词法路 : src/bm25_index (内存倒排, k1=1.2, b=0.75, 保留并拆分技术标识符)
+    ──► src/hybrid (RRF k=60 融合两路 Top-20 + content_sha256 去重 + 可选 lost-in-middle 重排)
+    ──► src/prompt (chat tokenizer 计数, prompt_budget=3000 整条丢弃低分块, [1]..[n] 编号)
+    ──► src/chat_client (Qwen2.5-3B-Instruct Q4_K_M, -c 4096, temp=0, max_tokens=512)
+    ──► 带 [n] 引用回答 + Sources 溯源清单 + ask-logs / 本地检验台 (:8090)
+
+[离线受控评测: eval/run_eval.py & score_manual.py]
+  60 题冻结评测集 (53 可回答 + 7 不可回答, 证据逐字映射) ──► eval/results/*.json ──► docs/experiments.md
 ```
 
-## 可视化检验台（mini-rag serve）
+## 三条核心命令
+
+> 前提：本机已启动 `llama-server` 8081（`bge-base-en-v1.5-f16.gguf --embedding --pooling cls`）与 8080（`qwen2.5-3b-instruct-q4_k_m.gguf -c 4096`）。以下在 `mini-rag/` 目录执行：
 
 ```bash
-# 需要 8081 embedding / 8080 chat 已运行，并且已建好 data/index
-./build/mini-rag serve --port 8090
-# 浏览器打开 http://127.0.0.1:8090
+# 1) 构建、单测并建索引（25 篇 Markdown -> 581 chunks / 768 维，离线 vendored 依赖）
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build -j 8 && ctest --test-dir build --output-on-failure
+./build/mini-rag index --corpus data/corpus --out data/index --chunks data/chunks.jsonl
+
+# 2) 检索与带引用问答（支持 --mode dense|bm25|hybrid|hnsw）
+./build/mini-rag search "Which official llama.cpp Docker image tag provides only llama-server compiled with SYCL support?" --mode hybrid --top-k 5
+./build/mini-rag ask "What does the llama-retrieval example demonstrate?" --top-k 5
+
+# 3) 启动本地只读检验台并一键重跑 60 题评测
+./build/mini-rag serve --port 8090   # 浏览器打开 http://127.0.0.1:8090
+python3 eval/run_eval.py --name p3_hybrid_rrf --mode hybrid --rrf-k 60 --rrf-candidates 20
 ```
 
-这是一个只监听 `127.0.0.1` 的本地 Web 仪表盘，使用原生的 HTML/CSS/JS（无 CDN、无外部依赖），
-调用的就是与 CLI 相同的检索、prompt 与 chat 逻辑：
+## 一屏实验结果表（60 题冻结集，n = 53 可回答 + 7 不可回答）
 
-- **问答实验台**：输入问题或点示例 → 仅检索 Top-K / 生成回答 → 看分数条、来源、行号、token 数；
-  展开 chunk 原文；查看模型实际看到的 prompt；点击回答里的 `[n]` 定位到来源卡片。
-- **Chunk 浏览器**：按来源筛选、文本搜索、分页；展开看每个 chunk 的原文、chunk_id、行号、token。
-- **索引 / 语料**：P1 流程图、索引参数、25 个来源的 chunk 数分布（点击来源跳到过滤后的 chunk 列表）。
+| 检索配置 | Hit@5 | Recall@5 | Recall@10 | MRR@10 | nDCG@10 | 总检索 p95 | 纯索引 p95 | 原始 JSON |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Dense Flat baseline (400/80) | 0.8868 | 0.8491 | 0.9151 | 0.7671 | 0.7852 | 16.56 ms | 0.238 ms | [p3_dense_flat.json](eval/results/p3_dense_flat.json) |
+| BM25 (`k1=1.2, b=0.75`) | 0.8868 | 0.8679 | 0.8962 | 0.7574 | 0.7806 | **0.02 ms** | **0.019 ms** | [p3_bm25.json](eval/results/p3_bm25.json) |
+| **Hybrid (RRF `k=60, M=20`)** | **0.9434** | **0.9151** | **1.0000** | **0.7867** | **0.8265** | 8.56 ms | 0.227 ms | [p3_hybrid_rrf.json](eval/results/p3_hybrid_rrf.json) |
+| HNSW (`M=16, efC=200, efS=10`) | 0.8491 | 0.8113 | 0.8679 | 0.7388 | 0.7511 | 8.52 ms | 0.105 ms | [p3_hnsw_ef10.json](eval/results/p3_hnsw_ef10.json) |
+| HNSW (`efS=20`, 恢复 100% Flat 召回) | 0.8868 | 0.8491 | 0.9151 | 0.7671 | 0.7852 | 8.37 ms | 0.096 ms | [p3_hnsw_ef20.json](eval/results/p3_hnsw_ef20.json) |
 
-API：`GET /api/meta`、`GET /api/health`、`GET /api/chunks?source=&q=&limit=&offset=`、
-`POST /api/search`（`{"question":"...","top_k":5}`）、`POST /api/ask`（额外 `prompt_budget`）。
+- **端到端生成（Dense Baseline，按 [eval/RUBRIC.md](eval/RUBRIC.md) 人工评分）**：`Exact = 69.81%`、`Partial+ = 77.36%`、`Faithful = 88.33%`、`Citation = 58.82%`、`Unanswerable Refusal = 85.71% (6/7)`；端到端 `ask p50 = 2162 ms / p95 = 4164 ms`。28 个非完美案例中 **20 个在 3B 生成层**（11 引用错位 + 9 理解/计算错），仅 **8 个在检索层**。
+- **P4 消融关键结论**：Chunk 大小呈倒 U 型（`256` 太碎 `0.8491` → `320` Dense 最佳 `0.9245` → **`400/80` Hybrid 最佳 `0.9434`** → `500` 稀释 `0.9245`；`512/1024` 触发 `bge-base-en-v1.5` 512 硬上限）；`top_k=5` 为上下文长度与噪声拐点；Dense 拒答阈值 `0.78` 虽拦 `85.7%` 不可答题却误拒 `41.5%` 可答题。
 
-![问答实验台](artifacts/p1/dashboard-ask.png)
+## 已知限制（Honest Limitations）
 
-## P1 实现与结果
+1. **语料与评测集规模**：25 篇文档 / 581 chunks、60 道题（`keyword` 9 题、`multi_hop` 8 题、`unanswerable` 7 题样本偏小），单题波动约 11–14 个百分点；评测集在看任何模型输出前冻结，单人核验。
+2. **3B 生成层瓶颈**：Qwen2.5-3B 在引用对齐（惯性标 `[1]`）与数值抽取上存在明显能力上限；未固定生成 seed（`temperature=0`），重跑措辞偶有微差。
+3. **小规模下 HNSW 收益被 HTTP 主导**：581 条向量下纯扫描仅 `0.238 ms`，端到端延迟 >95% 花在 query embedding HTTP（~8 ms），HNSW 的端到端价值需在 100×–1000× 扩容后显现（详见 [docs/experiments.md](docs/experiments.md) §6）。
+4. **Reranker 暂缓**：本地未常驻 Cross-Encoder 模型（见 [docs/decisions.md](docs/decisions.md) ADR-005）；等权 RRF 在个别改写题（如 `q028`）上存在轻微排序稀释。
+5. **数值可复现边界**：`chunks.jsonl` SHA 逐位一致；首次建索引与重建曾出现 `vectors.f32` 哈希微差（GPU/后端浮点差异），但检索排名完全一致。
 
-| 模块 | 文件 | 说明 |
-|---|---|---|
-| Chunker | `src/chunker.{h,cpp}` | ATX 标题路径、fence 保护、token 滑窗；长行按 token 再切；chunk_id + content_sha256 |
-| Embedding | `src/embedding_client.{h,cpp}` | `/v1/embeddings` 批量请求、L2 归一化、`/tokenize` 计数缓存 |
-| 检索 | `src/vector_index.{h,cpp}` | Flat 余弦 top-k，f32 磁盘读写 |
-| Prompt | `src/prompt.{h,cpp}` | 只据资料回答、来源编号、按 chat tokenizer 预算裁剪 |
-| Chat | `src/chat_client.{h,cpp}` | `/v1/chat/completions` |
-| CLI | `src/main.cpp` | `index` / `search` / `ask` |
-| 测试 | `tests/` | `ctest` 2/2 通过 |
-| 依赖 | `third_party/` | cpp-httplib、nlohmann/json、SHA-256（vendored，走 `vendor/` 离线构建） |
+## 项目文档与代码索引
 
-**Index 数字**：25 个语料文件 → 581 chunks；dim=768；chunk_size=400 / overlap=80；
-总 token 150,909，平均 259.7，最大 400；chunks.jsonl 619 KB、vectors.f32 1.7 MB。
-`SOURCE.md` 是元数据，不参与切块。
-
-**P1 smoke**：5 题（top_k=5）全部有依据回答且 `[1]` 引用命中 gold chunk。
-问题、分数、完整答案与 prompt 日志在 [artifacts/p1/smoke/](artifacts/p1/smoke/)；
-详细验收见 [artifacts/p1/verification.md](artifacts/p1/verification.md)。
-
-## 关键设计
-
-- 生成输入只有 `chunk.text`；chunk 文本包含其标题行，`heading_path` 和行号另外存元数据。
-- embedding L2 归一化后，Flat 索引直接用内积算余弦；不改用 HNSW（那是 P3 的可选对照）。
-- `ask` 的 prompt 由 chat 模型的 `/tokenize` 计 token，默认 budget 3000；超预算时按排名从后往前丢 chunk。
-- 引用编号对应 prompt 中的 `[n]`；`--- Sources ---` 列出 chunk_id / source / heading / 行号 / score。
-- 任何 prompt/answer 都会保存 JSON 日志（`--log-dir`，默认 `artifacts/p1/ask-logs/`）。
-
-## 可复现性与注意点
-
-- 同一份 chunks 重新生成 SHA 相同：`467897db85232895b3ca6d9d33d8c93ca82617fa380a9bfc8d798ff682eab974`。
-- 初次 index 与清理重建后的 vectors 哈希曾不同（GPU/后端数值差异）；重建后连续两次 index 逐位一致
-  （`b803ea49...`）。做对照时固定同一份索引。详见 verification.md。
-- LLM 生成没有固定 seed：重建前后 5 题来源与 prompt 相同，4 题答案逐字一致，1 题仅措辞差一个词。
-  后续评测应对语义/引用评分，不依赖精确文本 hash。
-- 这不是形式化评测：5 题是流程 smoke，样本小且问题可回答。P2 会建评测集并跑指标。
-
-## 文档
-
-| 文件 | 内容 |
+| 文档 / 目录 | 说明 |
 |---|---|
-| [docs/scoping.md](docs/scoping.md) | 目标、做/不做、成功标准 |
-| [docs/architecture.md](docs/architecture.md) | 架构图、模块职责、数据契约 |
-| [data/corpus/SOURCE.md](data/corpus/SOURCE.md) | 冻结语料：来源 commit、MIT 许可、25 个文件 |
-| [artifacts/p1/verification.md](artifacts/p1/verification.md) | P1 验收：index/重建/smoke/限制 |
-| [../project-plan/TASKS.md](../project-plan/TASKS.md) | 可勾选任务（下一步 P2） |
-
-## 下一步（P2）
-
-建 `eval/questions.jsonl`（约 60 题，含 gold chunk、题型、不可回答题），实现 Hit@5 / Recall@5 / MRR@10
-与人工答案评分，跑 dense baseline 的定量结果，再进入 BM25/RRF/HNSW/rerank 的对照实验。
+| [docs/architecture.md](docs/architecture.md) | 离线/在线架构、数据契约与模块边界 |
+| [docs/scoping.md](docs/scoping.md) | 范围边界（含本地只读检验台例外说明） |
+| [docs/experiments.md](docs/experiments.md) | P2 基线、P3 对照矩阵、P4 消融、5 个失败案例与扩容账本 |
+| [docs/decisions.md](docs/decisions.md) | 5 条 ADR 架构决策记录（备选 / 理由 / 代价 / 证据） |
+| [docs/interview.md](docs/interview.md) | 复试答辩手册：60 秒版、3 分钟版、20 问答卡、5 个最怕追问 |
+| [eval/RUBRIC.md](eval/RUBRIC.md) | 先冻结再打分的人工评分规则 |
+| [src/](src/) & [tests/](tests/) | C++17 核心实现与 `ctest` 单元测试 |
+| [web/](web/) | MiniRAG Inspector 本地只读检验台（原生 HTML/CSS/JS） |

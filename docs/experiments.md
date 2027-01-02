@@ -210,4 +210,13 @@ python3 eval/run_eval.py --name p3_hnsw_ef100 --mode hnsw --ef-search 100
   2. **100×（~58,100 chunks）**：`vectors.f32 ≈ 170 MB`，Flat 扫描升至 `~24 ms` 并开始吃内存带宽，BM25 倒排与 JSONL 全量读入内存耗时上升；需切换为 **HNSW 默认检索 + `mmap` 零拷贝加载 + FP16 量化**。
   3. **1000×（~581,000 chunks）**：FP32 向量达 **`1.70 GB`**，Flat 扫描超 `200 ms`、单机 HNSW 内存图邻接表 + 向量将逼近 3–4 GB，离线全量 embedding 需 ~2.4 小时；必须引入 **INT8/PQ 量化、磁盘型 ANN（DiskANN/IVF-PQ）、增量更新流水线与分片**。
 
+---
+
+## 7. 下一步演进路线（若继续迭代）
+
+1. **修复引用对齐短板**：去掉 Prompt 中的具体 `[1]` 示例并增加后置句子级词重叠/NLI 自动引用归因，或将生成模型从 Qwen2.5-3B 升级至 7B+。
+2. **缓解等权 RRF 改写稀释**：探索加权 RRF（赋予 Dense 更高权重）或引入 `bge-reranker-base`（`llama-server --reranking`）做 Top-20 → Top-5 精排，重点观测 `paraphrase MRR@10` 恢复情况。
+3. **复杂多跳与大规模演进**：针对 `multi_hop` 引入轻量 Query 分解；面向 100× 语料落地 HNSW 磁盘持久化（`saveIndex/loadIndex`）、`mmap` 与增量索引更新。
+
+
 
