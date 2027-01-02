@@ -86,3 +86,58 @@ python3 eval/score_manual.py summarize \
 - **评测集构建与标注者**：60 题与 gold 由本项目辅助起草并逐条核对 `data/chunks.jsonl` 原文后冻结（**在首次运行任何检索或生成之前冻结**，未看过模型输出，单人核验，未做多人一致性 Kappa）。
 - **人工评分者**：`baseline_manual.jsonl` 为单人按冻结的 `RUBRIC.md` 逐题核验；`qwen2.5-3b-instruct` 未固定随机 seed（`temperature = 0.0`），重跑时个别措辞可能略有差异，因此结论以检索排名指标与语义人工评分为准。
 - **检索指标 k 值**：检索指标固定在 `k ∈ {1, 3, 5, 10}`，生成上下文固定 `top_k = 5`、`prompt_budget = 3000`。
+
+---
+
+## 3. P3 检索增强受控对照实验（BM25 / RRF / HNSW）
+
+- **实验假设（控制单变量）**：保持同一冻结语料（581 chunks）、同一 Embedding（`bge-base-en-v1.5-f16`）与同一 60 题评测集（[eval/questions.jsonl](../eval/questions.jsonl)）完全不变，仅切换检索策略：
+  1. **H1（BM25）**：在包含精确 CLI 参数、环境变量、Docker tag 的 `keyword` / `single_fact` 题上，BM25（`k1=1.2, b=0.75`）应能命中 Dense 漏检或排后的题目。
+  2. **H2（Hybrid RRF）**：合并 Dense Top-20 与 BM25 Top-20（`score(d) = Σ 1/(60 + rank_i(d))`）应同时保留 Dense 的语义能力与 BM25 的精确词能力，抬高整体 `Hit@5` / `Recall@5` / `MRR@10`。
+  3. **H3（HNSW）**：用 `hnswlib`（`InnerProductSpace`，`M=16, efConstruction=200, seed=42`）扫 `efSearch ∈ {10, 20, 50, 100}`，验证近似检索的 Recall 与纯索引延迟权衡。
+
+### 一键重跑命令
+
+```bash
+python3 eval/run_eval.py --name p3_dense_flat --mode dense
+python3 eval/run_eval.py --name p3_bm25 --mode bm25
+python3 eval/run_eval.py --name p3_hybrid_rrf --mode hybrid --rrf-k 60 --rrf-candidates 20
+python3 eval/run_eval.py --name p3_hnsw_ef10 --mode hnsw --ef-search 10
+python3 eval/run_eval.py --name p3_hnsw_ef20 --mode hnsw --ef-search 20
+python3 eval/run_eval.py --name p3_hnsw_ef50 --mode hnsw --ef-search 50
+python3 eval/run_eval.py --name p3_hnsw_ef100 --mode hnsw --ef-search 100
+```
+
+### 3.1 P3 检索对照总表（n = 53 可回答题）
+
+| 配置 | Hit@1 | Hit@5 | Recall@5 | Recall@10 | MRR@10 | nDCG@10 | 总检索 p50 / p95 (ms) | 纯索引 p50 / p95 (ms) | 原始 JSON |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| Dense Flat baseline | 0.6792 | 0.8868 | 0.8491 | 0.9151 | 0.7671 | 0.7852 | 8.53 / 16.56 | 0.2057 / 0.2380 | [p3_dense_flat.json](../eval/results/p3_dense_flat.json) |
+| BM25 (`k1=1.2, b=0.75`) | 0.6604 | 0.8868 | 0.8679 | 0.8962 | 0.7574 | 0.7806 | **0.01 / 0.02** | **0.0083 / 0.0190** | [p3_bm25.json](../eval/results/p3_bm25.json) |
+| **Hybrid (RRF k=60, M=20)** | **0.6981** | **0.9434** | **0.9151** | **1.0000** | **0.7867** | **0.8265** | 7.83 / 8.56 | 0.2192 / 0.2268 | [p3_hybrid_rrf.json](../eval/results/p3_hybrid_rrf.json) |
+| HNSW (`efSearch=10`) | 0.6604 | 0.8491 | 0.8113 | 0.8679 | 0.7388 | 0.7511 | 7.62 / 8.52 | 0.0550 / 0.1047 | [p3_hnsw_ef10.json](../eval/results/p3_hnsw_ef10.json) |
+| HNSW (`efSearch=20`) | 0.6792 | 0.8868 | 0.8491 | 0.9151 | 0.7671 | 0.7852 | 7.59 / 8.37 | 0.0766 / 0.0963 | [p3_hnsw_ef20.json](../eval/results/p3_hnsw_ef20.json) |
+| HNSW (`efSearch=50`) | 0.6792 | 0.8868 | 0.8491 | 0.9151 | 0.7671 | 0.7852 | 7.64 / 8.44 | 0.1269 / 0.1471 | [p3_hnsw_ef50.json](../eval/results/p3_hnsw_ef50.json) |
+| HNSW (`efSearch=100`) | 0.6792 | 0.8868 | 0.8491 | 0.9151 | 0.7671 | 0.7852 | 7.88 / 8.41 | 0.1792 / 0.1983 | [p3_hnsw_ef100.json](../eval/results/p3_hnsw_ef100.json) |
+
+> 离线/启动构建开销实测（581 chunks / 768 维）：BM25 倒排构建 `12.90 ms`（词表 7,881 词，平均长度 103.54）；HNSW 构图 `155.07 ms`（`M=16, efConstruction=200`）；Flat 无需构图。
+
+### 3.2 分题型对比（Recall@5 / MRR@10）
+
+| 题型 (n) | Dense Flat | BM25 | Hybrid (RRF) | HNSW (`ef=10`) |
+|---|---:|---:|---:|---:|
+| `single_fact` (24) | 0.9167 / 0.7878 | **1.0000 / 0.8819** | 0.9583 / 0.8455 | 0.8750 / 0.7670 |
+| `paraphrase` (12) | **0.8333 / 0.6875** | 0.5000 / 0.4147 | 0.8333 / 0.5973 | 0.8333 / 0.6875 |
+| `keyword` (9) | 0.8889 / 0.8194 | **1.0000** / 0.7222 | **1.0000** / 0.7815 | 0.7778 / 0.7083 |
+| `multi_hop` (8) | 0.6250 / 0.7656 | **0.8750 / 0.9375** | 0.8125 / 0.9000 | 0.6250 / 0.7656 |
+
+### 3.3 P3 验收结论：一个正向提升、一个代价、一个不符合预期的结果
+
+1. **正向提升**：`Dense Flat` → `Hybrid (RRF k=60, M=20)` 带来全面召回跃升——`Hit@5` 从 `0.8868` → **`0.9434`**（+5.66pp，Top-5 漏检从 6 题减半至 3 题），`Recall@5` 从 `0.8491` → **`0.9151`**（+6.60pp），`Recall@10` 从 `0.9151` → **`1.0000`（53/53 全召回）**，`nDCG@10` 从 `0.7852` → **`0.8265`**，而纯索引 `p95` 几乎零额外开销（`0.238 → 0.227 ms`）。具体共有 14 题 BM25 严格优于 Dense（如 `q008` 从漏检→#1、`q019` 从 #8→#1、`q042 server-intel` 从 #8→#4、`q049` 从 #8→#1）。
+2. **代价**：
+   - **HNSW 构图与低 `efSearch` 掉召回**：HNSW 启动构图增加 `155.07 ms`；当 `efSearch=10` 时纯索引 `p95` 虽压缩 2.3×（`0.238 → 0.105 ms`），但 `Recall@5` 下降 3.78pp（`0.8491 → 0.8113`），`keyword` 题从 `0.8889` 跌至 `0.7778`。`efSearch ≥ 20` 才恢复 100% Flat 召回，但在 581 条规模下端到端延迟仍由 ~8 ms 的 query embedding HTTP 主导。
+   - **Reranker 暂缓**：本地未预置 Cross-Encoder GGUF 模型；且 Hybrid 的 `Recall@10` 已达 `1.0000`，当前最大短板在 3B 生成层而非粗排，故按项目优先级暂不上 Reranker（详见 [decisions.md](decisions.md)）。
+3. **不符合预期的结果（两个重要发现）**：
+   - **纯 BM25 总 `Recall@5`（0.8679）反超纯 Dense（0.8491）**，且总延迟仅 `0.02 ms`（快 >400×）。拆解发现这是因为语料是强技术文档，BM25 在 `single_fact`（1.0000）、`keyword`（1.0000）、`multi_hop`（0.8750）三类上极强；但它在 `paraphrase` 上惨跌到 `0.5000`（6 道漏检全是改写题），验证了必须走 Hybrid 而不是单押 BM25。
+   - **等权 RRF 在 `paraphrase` 上拉低了 `MRR@10`（0.6875 → 0.5973）**：例如 `q028`（"mainframe systems" 对应 "IBM Z/s390x"）在 Dense 排 #1，但 BM25 未进 Top-20，导致其它在两路都沾边的噪声 chunk 靠双份 RRF 得分反超，把 `q028` 挤到了 #8。这揭示了等权 RRF 在“一路强命中、另一路完全盲区”时的固有稀释效应。
+

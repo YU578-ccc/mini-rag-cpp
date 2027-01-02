@@ -28,9 +28,13 @@ add_library(mini_rag_core STATIC
     src/embedding_client.cpp
     src/chat_client.cpp
     src/vector_index.cpp
+    src/bm25_index.cpp
+    src/hybrid.cpp
+    src/hnsw_index.cpp
     src/prompt.cpp
 )
 target_include_directories(mini_rag_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_include_directories(mini_rag_core SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/hnswlib)
 target_link_libraries(mini_rag_core PUBLIC mini_rag_third_party)
 if(NOT MSVC)
     target_compile_options(mini_rag_core PRIVATE -Wall -Wextra)

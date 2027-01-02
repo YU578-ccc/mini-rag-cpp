@@ -92,6 +92,10 @@ def main():
     ap.add_argument("--embed-url", default="http://127.0.0.1:8081")
     ap.add_argument("--chat-url", default="http://127.0.0.1:8080")
     ap.add_argument("--ks", default="1,3,5,10")
+    ap.add_argument("--mode", default="dense", choices=["dense", "bm25", "hybrid", "hnsw"])
+    ap.add_argument("--ef-search", type=int, default=50)
+    ap.add_argument("--rrf-k", type=float, default=60.0)
+    ap.add_argument("--rrf-candidates", type=int, default=20)
     ap.add_argument("--answers", action="store_true", help="also run /api/ask for every question")
     ap.add_argument("--ask-top-k", type=int, default=5)
     ap.add_argument("--prompt-budget", type=int, default=3000)
@@ -123,7 +127,11 @@ def main():
         "chunks_file": args.chunks,
         "chunks_sha256": chunks_sha,
         "index_meta": meta,
-        "retriever": "dense-flat-cosine (mini-rag serve /api/search)",
+        "retriever": f"{args.mode} (mini-rag serve /api/search)",
+        "mode": args.mode,
+        "ef_search": args.ef_search if args.mode == "hnsw" else None,
+        "rrf_k": args.rrf_k if args.mode == "hybrid" else None,
+        "rrf_candidates": args.rrf_candidates if args.mode == "hybrid" else None,
         "embedding_models": model_id(args.embed_url),
         "chat_models": model_id(args.chat_url),
         "ks": ks,
@@ -142,7 +150,15 @@ def main():
             derived = set().union(*groups)
             if frozen != derived:
                 sys.exit(f"{q['id']}: frozen gold ids differ from evidence-derived ids; rebuild questions")
-        res = http_json(args.serve_url + "/api/search", {"question": q["question"], "top_k": search_k})
+        search_req = {
+            "question": q["question"],
+            "top_k": search_k,
+            "mode": args.mode,
+            "ef_search": args.ef_search,
+            "rrf_k": args.rrf_k,
+            "rrf_candidates": args.rrf_candidates,
+        }
+        res = http_json(args.serve_url + "/api/search", search_req)
         ranked = [h["chunk_id"] for h in res["hits"]]
         row = {
             "id": q["id"], "type": q["type"], "question": q["question"],
@@ -151,7 +167,8 @@ def main():
                            "lines": [h["line_start"], h["line_end"]], "score": round(h["score"], 6),
                            "is_gold": any(h["chunk_id"] in g for g in groups)} for h in res["hits"]],
             "top1_score": round(res["hits"][0]["score"], 6) if res["hits"] else None,
-            "search_ms": round(res["elapsed_ms"], 2),
+            "search_ms": round(res["elapsed_ms"], 3),
+            "index_search_ms": round(res.get("index_search_ms", res["elapsed_ms"]), 4),
         }
         if q["type"] != "unanswerable":
             if any(len(g) == 0 for g in groups):
@@ -160,6 +177,8 @@ def main():
         if args.answers:
             a = http_json(args.serve_url + "/api/ask", {
                 "question": q["question"], "top_k": args.ask_top_k,
+                "mode": args.mode, "ef_search": args.ef_search,
+                "rrf_k": args.rrf_k, "rrf_candidates": args.rrf_candidates,
                 "prompt_budget": args.prompt_budget, "max_tokens": args.max_tokens})
             used = [h for h in a["hits"] if "citation" in h]
             cites = sorted({int(n) for n in CITE_RE.findall(a["answer"])})
@@ -210,7 +229,9 @@ def main():
         "search_latency_ms": {
             "p50": pct([r["search_ms"] for r in rows], 50),
             "p95": pct([r["search_ms"] for r in rows], 95),
-            "note": "includes query embedding HTTP call + Flat scan, measured inside serve",
+            "index_only_p50": pct([r["index_search_ms"] for r in rows], 50),
+            "index_only_p95": pct([r["index_search_ms"] for r in rows], 95),
+            "note": "search_ms includes query embedding HTTP call (for dense/hybrid/hnsw) + index scan; index_only excludes embedding HTTP",
         },
     }
     if args.answers:

@@ -1,8 +1,11 @@
+#include "bm25_index.h"
 #include "chat_client.h"
 #include "chunker.h"
 #include "embedding_client.h"
 #include "hash/hash.h"
+#include "hnsw_index.h"
 #include "http_json.h"
+#include "hybrid.h"
 #include "prompt.h"
 #include "vector_index.h"
 
@@ -446,8 +449,66 @@ int cmd_index(const std::vector<std::string>& args) {
     return 0;
 }
 
+struct RetrievalResult {
+    std::vector<SearchHit> hits;
+    double elapsed_ms = 0.0;
+    double index_search_ms = 0.0;
+};
+
+RetrievalResult execute_retrieval(const std::string& mode,
+                                  const std::string& question,
+                                  std::size_t top_k,
+                                  const LoadedIndex& index,
+                                  const BM25Index& bm25,
+                                  const HnswIndex& hnsw,
+                                  const std::string& embed_url,
+                                  std::size_t ef_search = 50,
+                                  double rrf_k = 60.0,
+                                  std::size_t rrf_candidates = 20) {
+    if (mode != "dense" && mode != "bm25" && mode != "hybrid" && mode != "hnsw") {
+        throw std::invalid_argument("retrieval: unsupported mode '" + mode +
+                                    "' (expected dense, bm25, hybrid, or hnsw)");
+    }
+
+    const auto t0 = std::chrono::steady_clock::now();
+    RetrievalResult out;
+
+    if (mode == "bm25") {
+        const auto s0 = std::chrono::steady_clock::now();
+        out.hits = bm25.search(question, top_k);
+        const auto s1 = std::chrono::steady_clock::now();
+        out.index_search_ms = std::chrono::duration<double, std::milli>(s1 - s0).count();
+        out.elapsed_ms = std::chrono::duration<double, std::milli>(s1 - t0).count();
+        return out;
+    }
+
+    EmbeddingClient embedding(embed_url);
+    const auto query_vectors = embedding.embed({question});
+    if (query_vectors.size() != 1 || query_vectors[0].size() != index.dim) {
+        throw std::runtime_error("retrieval: query embedding dimension mismatch");
+    }
+
+    const auto s0 = std::chrono::steady_clock::now();
+    if (mode == "dense") {
+        out.hits = top_k_cosine(query_vectors[0], index.vectors, index.dim, top_k);
+    } else if (mode == "hnsw") {
+        out.hits = hnsw.search(query_vectors[0], top_k, ef_search);
+    } else if (mode == "hybrid") {
+        const std::size_t cand_k = std::max(rrf_candidates, top_k);
+        const auto dense_hits = top_k_cosine(query_vectors[0], index.vectors, index.dim, cand_k);
+        const auto bm25_hits = bm25.search(question, cand_k);
+        out.hits = rrf_fuse({dense_hits, bm25_hits}, top_k, rrf_k);
+    }
+    const auto s1 = std::chrono::steady_clock::now();
+    out.index_search_ms = std::chrono::duration<double, std::milli>(s1 - s0).count();
+    out.elapsed_ms = std::chrono::duration<double, std::milli>(s1 - t0).count();
+    return out;
+}
+
 int cmd_search(const std::vector<std::string>& args) {
     RetrievalOptions options;
+    std::string mode = "dense";
+    int ef_search = 50;
     std::vector<std::string> positional;
     for (std::size_t i = 0; i < args.size(); ++i) {
         const std::string& arg = args[i];
@@ -459,6 +520,10 @@ int cmd_search(const std::vector<std::string>& args) {
             options.chunks_path = take_value(args, i, arg);
         } else if (arg == "--embed-url") {
             options.embed_url = take_value(args, i, arg);
+        } else if (arg == "--mode") {
+            mode = take_value(args, i, arg);
+        } else if (arg == "--ef-search") {
+            ef_search = parse_int_arg(take_value(args, i, arg), arg);
         } else if (arg == "--help" || arg == "-h") {
             print_usage();
             return 0;
@@ -471,24 +536,31 @@ int cmd_search(const std::vector<std::string>& args) {
     if (options.top_k <= 0) {
         throw std::invalid_argument("search: top-k must be > 0");
     }
+    if (ef_search <= 0) {
+        throw std::invalid_argument("search: ef-search must be > 0");
+    }
     const std::string question = join_question(positional);
     if (question.empty()) {
         throw std::invalid_argument("search: missing question");
     }
 
     const LoadedIndex index = load_index(options.index_dir, options.chunks_path);
-    EmbeddingClient embedding(options.embed_url);
-    const auto query_vectors = embedding.embed({question});
-    if (query_vectors.size() != 1 || query_vectors[0].size() != index.dim) {
-        throw std::runtime_error("search: query embedding dimension mismatch");
+    BM25Index bm25;
+    if (mode == "bm25" || mode == "hybrid") {
+        bm25.build(index.chunks, 1.2, 0.75);
     }
-    const auto hits = top_k_cosine(query_vectors[0], index.vectors, index.dim,
-                                   static_cast<std::size_t>(options.top_k));
+    HnswIndex hnsw;
+    if (mode == "hnsw") {
+        hnsw.build(index.vectors, index.dim, 16, 200, 42);
+    }
+    const auto res = execute_retrieval(mode, question, static_cast<std::size_t>(options.top_k),
+                                       index, bm25, hnsw, options.embed_url,
+                                       static_cast<std::size_t>(ef_search));
 
-    std::cout << "Query: " << question << "\n";
-    for (std::size_t i = 0; i < hits.size(); ++i) {
-        const Chunk& chunk = index.chunks[hits[i].index];
-        std::cout << (i + 1) << ". score=" << std::fixed << std::setprecision(6) << hits[i].score
+    std::cout << "Query (" << mode << "): " << question << "\n";
+    for (std::size_t i = 0; i < res.hits.size(); ++i) {
+        const Chunk& chunk = index.chunks[res.hits[i].index];
+        std::cout << (i + 1) << ". score=" << std::fixed << std::setprecision(6) << res.hits[i].score
                   << "  chunk_id=" << chunk.chunk_id << "\n";
         std::cout << "   " << format_source(chunk) << "\n";
         std::cout << "   " << ascii_snippet(chunk.text) << "\n\n";
@@ -711,6 +783,14 @@ int cmd_serve(const std::vector<std::string>& args) {
     const std::string app_js = read_text_file(web_path / "app.js");
 
     const LoadedIndex index = load_index(options.index_dir, options.chunks_path);
+    const auto bm25_t0 = std::chrono::steady_clock::now();
+    BM25Index bm25;
+    bm25.build(index.chunks, 1.2, 0.75);
+    const auto bm25_t1 = std::chrono::steady_clock::now();
+    const double bm25_build_ms = std::chrono::duration<double, std::milli>(bm25_t1 - bm25_t0).count();
+
+    HnswIndex hnsw;
+    hnsw.build(index.vectors, index.dim, 16, 200, 42);
     const std::vector<nlohmann::json> sources = source_stats_json(index.chunks);
 
     long long total_tokens = 0;
@@ -731,6 +811,19 @@ int cmd_serve(const std::vector<std::string>& args) {
     stats["total_chunk_tokens"] = total_tokens;
     stats["avg_chunk_tokens"] = average_tokens;
     stats["max_chunk_tokens"] = max_tokens;
+    stats["bm25"] = {
+        {"k1", bm25.k1()},
+        {"b", bm25.b()},
+        {"vocab_size", bm25.vocab_size()},
+        {"avg_doc_length", bm25.avg_doc_length()},
+        {"build_ms", bm25_build_ms},
+    };
+    stats["hnsw"] = {
+        {"M", hnsw.param_m()},
+        {"ef_construction", hnsw.param_ef_construction()},
+        {"seed", 42},
+        {"build_ms", hnsw.build_ms()},
+    };
 
     httplib::Server server;
     const auto guarded = [](std::function<void(const httplib::Request&, httplib::Response&)> handler) {
@@ -825,30 +918,33 @@ int cmd_serve(const std::vector<std::string>& args) {
         if (top_k < 1 || top_k > 50) {
             throw std::invalid_argument("search: top_k must be in 1..50");
         }
-
-        const auto started = std::chrono::steady_clock::now();
-        EmbeddingClient embedding(options.embed_url);
-        const auto query_vectors = embedding.embed({question});
-        if (query_vectors.size() != 1 || query_vectors[0].size() != index.dim) {
-            throw std::runtime_error("search: query embedding dimension mismatch");
+        const std::string mode = body.value("mode", "dense");
+        const int ef_search = body.value("ef_search", 50);
+        const double rrf_k = body.value("rrf_k", 60.0);
+        const int rrf_candidates = body.value("rrf_candidates", 20);
+        if (ef_search < 1 || ef_search > 2000 || rrf_k <= 0.0 || rrf_candidates < 1 || rrf_candidates > 200) {
+            throw std::invalid_argument("search: ef_search, rrf_k, or rrf_candidates out of range");
         }
-        const auto hits = top_k_cosine(query_vectors[0], index.vectors, index.dim,
-                                       static_cast<std::size_t>(top_k));
-        const auto ended = std::chrono::steady_clock::now();
-        const double elapsed_ms = std::chrono::duration<double, std::milli>(ended - started).count();
+
+        const auto res = execute_retrieval(
+            mode, question, static_cast<std::size_t>(top_k), index, bm25, hnsw, options.embed_url,
+            static_cast<std::size_t>(ef_search), rrf_k, static_cast<std::size_t>(rrf_candidates));
 
         nlohmann::json hits_json = nlohmann::json::array();
-        for (std::size_t i = 0; i < hits.size(); ++i) {
-            nlohmann::json hit = chunk_to_json(index.chunks[hits[i].index]);
+        for (std::size_t i = 0; i < res.hits.size(); ++i) {
+            nlohmann::json hit = chunk_to_json(index.chunks[res.hits[i].index]);
             hit["rank"] = i + 1;
-            hit["score"] = hits[i].score;
+            hit["score"] = res.hits[i].score;
             hits_json.push_back(std::move(hit));
         }
         nlohmann::json payload = nlohmann::json::object();
         payload["question"] = question;
+        payload["mode"] = mode;
         payload["top_k"] = top_k;
+        payload["ef_search"] = ef_search;
         payload["dim"] = index.dim;
-        payload["elapsed_ms"] = elapsed_ms;
+        payload["elapsed_ms"] = res.elapsed_ms;
+        payload["index_search_ms"] = res.index_search_ms;
         payload["hits"] = hits_json;
         respond_json(response, payload);
     }));
@@ -862,19 +958,20 @@ int cmd_serve(const std::vector<std::string>& args) {
         const int top_k = body.value("top_k", 5);
         const int prompt_budget = body.value("prompt_budget", 3000);
         const int max_tokens = body.value("max_tokens", 512);
+        const std::string mode = body.value("mode", "dense");
+        const int ef_search = body.value("ef_search", 50);
+        const double rrf_k = body.value("rrf_k", 60.0);
+        const int rrf_candidates = body.value("rrf_candidates", 20);
         if (top_k < 1 || top_k > 50 || prompt_budget < 100 || prompt_budget > 4096 ||
-            max_tokens < 1 || max_tokens > 2048) {
-            throw std::invalid_argument("ask: top_k, prompt_budget or max_tokens is out of range");
+            max_tokens < 1 || max_tokens > 2048 || ef_search < 1 || ef_search > 2000) {
+            throw std::invalid_argument("ask: top_k, prompt_budget, max_tokens, or ef_search is out of range");
         }
 
         const auto t0 = std::chrono::steady_clock::now();
-        EmbeddingClient embedding(options.embed_url);
-        const auto query_vectors = embedding.embed({question});
-        if (query_vectors.size() != 1 || query_vectors[0].size() != index.dim) {
-            throw std::runtime_error("ask: query embedding dimension mismatch");
-        }
-        const auto hits = top_k_cosine(query_vectors[0], index.vectors, index.dim,
-                                       static_cast<std::size_t>(top_k));
+        const auto res = execute_retrieval(
+            mode, question, static_cast<std::size_t>(top_k), index, bm25, hnsw, options.embed_url,
+            static_cast<std::size_t>(ef_search), rrf_k, static_cast<std::size_t>(rrf_candidates));
+        const auto& hits = res.hits;
         const auto t1 = std::chrono::steady_clock::now();
 
         ChatClient chat(chat_url);

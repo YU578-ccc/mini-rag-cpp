@@ -1,3 +1,6 @@
+#include "bm25_index.h"
+#include "hnsw_index.h"
+#include "hybrid.h"
 #include "vector_index.h"
 
 #include <cmath>
@@ -52,11 +55,69 @@ void test_top_k_order_and_determinism() {
     require(std::fabs(all[2].score) < 1e-6, "orthogonal score");
 }
 
+void test_bm25_tokenizer_and_scoring() {
+    const auto toks = tokenize_bm25("Use --spec-draft-p-split and server-intel on the GPU!");
+    bool has_full_flag = false;
+    bool has_server_intel = false;
+    bool has_stopword = false;
+    for (const auto& t : toks) {
+        if (t == "spec-draft-p-split") has_full_flag = true;
+        if (t == "server-intel") has_server_intel = true;
+        if (t == "the" || t == "on" || t == "and") has_stopword = true;
+    }
+    require(has_full_flag, "bm25 tokenizer should preserve hyphenated flag");
+    require(has_server_intel, "bm25 tokenizer should preserve server-intel");
+    require(!has_stopword, "bm25 tokenizer should filter stopwords");
+
+    std::vector<Chunk> chunks(3);
+    chunks[0].text = "ghcr.io/ggml-org/llama.cpp:server-intel provides SYCL support on linux/amd64.";
+    chunks[1].text = "llama-server supports HTTP endpoints for chat completions and embeddings.";
+    chunks[2].text = "local/llama.cpp:server is a generic docker image without SYCL.";
+
+    BM25Index bm25;
+    bm25.build(chunks, 1.2, 0.75);
+    require(bm25.doc_count() == 3, "bm25 doc_count");
+    const auto hits = bm25.search("Which image tag is server-intel with SYCL?", 3);
+    require(!hits.empty() && hits[0].index == 0, "bm25 should rank server-intel doc first");
+    require(bm25.search("", 5).empty(), "bm25 empty query should return empty");
+}
+
+void test_rrf_fusion() {
+    const std::vector<SearchHit> dense{{2, 0.9}, {0, 0.8}, {1, 0.7}};
+    const std::vector<SearchHit> bm25{{0, 12.0}, {3, 8.0}};
+    const auto fused = rrf_fuse({dense, bm25}, 5, 60.0);
+    require(fused.size() == 4, "rrf union size");
+    // doc 0 is rank 2 in dense (1/62) + rank 1 in bm25 (1/61) -> highest
+    require(fused[0].index == 0, "rrf should boost item appearing in both lists");
+    const double expected_0 = 1.0 / 62.0 + 1.0 / 61.0;
+    require(std::fabs(fused[0].score - expected_0) < 1e-9, "rrf exact score formula");
+}
+
+void test_hnsw_matches_flat() {
+    std::vector<float> vectors{
+        1.0F, 0.0F, 0.0F,
+        0.0F, 1.0F, 0.0F,
+        0.0F, 0.0F, 1.0F,
+        0.70710678F, 0.70710678F, 0.0F,
+    };
+    HnswIndex hnsw;
+    hnsw.build(vectors, 3, 16, 100, 42);
+    const std::vector<float> query{1.0F, 0.0F, 0.0F};
+    const auto hits = hnsw.search(query, 2, 50);
+    require(hits.size() == 2, "hnsw top-2 size");
+    require(hits[0].index == 0, "hnsw exact match first");
+    require(std::fabs(hits[0].score - 1.0) < 1e-5, "hnsw cosine score");
+    require(hits[1].index == 3, "hnsw second nearest match");
+}
+
 }  // namespace
 
 int main() {
     test_l2_normalize();
     test_top_k_order_and_determinism();
+    test_bm25_tokenizer_and_scoring();
+    test_rrf_fusion();
+    test_hnsw_matches_flat();
     std::cout << "test_retrieval: all tests passed\n";
     return 0;
 }
